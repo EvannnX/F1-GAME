@@ -1,0 +1,292 @@
+// Pages before the race (how to play, race settings, loading) and the overlays during it.
+// Styles: screens-b213.css.
+
+const asset = (name) => new URL(name, import.meta.url).href
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function element(tag, className = '', content = '') {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  if (Array.isArray(content)) node.append(...content)
+  else node.textContent = content
+  return node
+}
+
+export function button(className, label, onClick) {
+  const node = element('button', className, label)
+  node.type = 'button'
+  if (onClick) node.addEventListener('click', onClick)
+  return node
+}
+
+export function backButton(label, onClick) {
+  const node = button('f1s-page-back', '')
+  node.title = label
+  node.setAttribute('aria-label', label)
+  node.addEventListener('click', onClick, { once: true })
+  return node
+}
+
+const currentTrack = () => globalThis.__F1TI_TRACK_CONFIG__ ?? {}
+
+// Shows the small picture at once (the track page already loaded it), then the large one.
+export function trackPhoto() {
+  const { landmark, landmarkWide } = currentTrack()
+  const image = element('img', 'f1s-screen__photo')
+  image.alt = ''
+  if (landmark) image.src = landmark
+  if (!landmarkWide) return image
+  const wide = new Image()
+  wide.fetchPriority = 'low'
+  wide.onload = () => { image.src = wide.src }
+  wide.src = landmarkWide
+  return image
+}
+
+export const shade = () => element('div', 'f1s-screen__shade')
+
+function trackOutline(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('class', 'f1s-outline')
+  svg.setAttribute('viewBox', '0 0 100 100')
+  svg.setAttribute('aria-hidden', 'true')
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  line.setAttribute('d', path)
+  svg.append(line)
+  return svg
+}
+
+/* ---------- how to play ---------- */
+
+const key = (name, action, place = '') => `<span class="f1s-guide__key ${place}"><b>${name}</b>${action}</span>`
+const KEYBOARD = `
+  <div class="f1s-guide__keys">
+    ${key('W', '油门', 'f1s-guide__key--up')}${key('A', '左转', 'f1s-guide__key--left')}${key('S', '刹车')}${key('D', '右转')}
+  </div>
+  <div class="f1s-guide__keys">
+    ${key('↑', '油门', 'f1s-guide__key--up')}${key('←', '左转', 'f1s-guide__key--left')}${key('↓', '刹车')}${key('→', '右转')}
+  </div>
+  <div class="f1s-guide__keys f1s-guide__keys--single">${key('V', '切换视角')}</div>`
+const PHONE = `
+  <div class="f1s-guide__phone">
+    <span class="f1s-guide__pad f1s-guide__pad--left">左转</span><span class="f1s-guide__pad f1s-guide__pad--right">右转</span>
+    <span class="f1s-guide__pad f1s-guide__pad--brake">刹车</span><span class="f1s-guide__pad f1s-guide__pad--gas">油门</span>
+  </div>`
+const NOTES = [
+  ['弯道', '入弯前减速，出弯时给油。'],
+  ['赛道边界', '驶出赛道会损失速度和抓地力。'],
+  ['赛制', '单圈决胜，冲线后生成你的 F1 车手匹配。'],
+]
+
+export function createGuide({ onContinue, onBack, isTouch }) {
+  const root = element('section', 'f1s-screen f1s-guide')
+  root.setAttribute('aria-label', '玩法指南')
+  const photo = element('img', 'f1s-screen__photo')
+  photo.alt = ''
+  photo.src = asset('guide-car-b213.webp')
+  const controls = element('div', 'f1s-guide__controls')
+  controls.innerHTML = isTouch ? PHONE : KEYBOARD
+  const notes = element('dl', 'f1s-guide__notes', NOTES.map(([title, text]) =>
+    element('div', '', [element('dt', '', title), element('dd', '', text)])))
+  const top = element('div', '', [element('h1', '', '基本操作'), controls])
+  let closed = false
+  const destroy = () => {
+    if (closed) return
+    closed = true
+    document.body.classList.remove('f1s-guide-active')
+    root.remove()
+  }
+  const next = button('f1s-primary f1s-guide__continue', '选择赛道')
+  next.addEventListener('click', async () => {
+    if (next.disabled) return
+    next.disabled = true
+    next.textContent = '加载中'
+    try {
+      await onContinue()
+      root.classList.add('f1s-guide--leaving')
+      window.setTimeout(destroy, reducedMotion() ? 0 : 260)
+    } catch (error) {
+      console.warn('[F1S] guide continuation failed:', error)
+      next.disabled = false
+      next.textContent = '重试'
+    }
+  })
+  root.append(photo, shade(), element('div', 'f1s-screen__heading', '玩法指南'),
+    element('div', 'f1s-guide__main', [top, notes]), element('div', 'f1s-screen__footer', [next]))
+  if (onBack) root.append(backButton('返回主菜单', () => { destroy(); onBack() }))
+  document.body.append(root)
+  document.body.classList.add('f1s-guide-active')
+  return { destroy }
+}
+
+/* ---------- race settings ---------- */
+
+const SETTINGS = [
+  { id: 'difficulty', label: '难度', options: { easy: ['简单', 'AI 车手圈速较慢'], medium: ['中等', 'AI 车手圈速适中'], hard: ['困难', 'AI 车手圈速最快'] } },
+  { id: 'inputMode', label: '操控', options: { keyboard: ['键盘', 'WASD / 方向键'], touch: ['按键', '触屏按键转向'], joystick: ['摇杆', '触屏摇杆转向'], gyro: ['体感', '倾斜设备转向'] } },
+  { id: 'commentaryMode', label: '语音', options: { off: ['关闭', '仅保留音效与音乐'], commentary: ['解说', '实时赛事解说'], coach: ['工程师', '刹车点与走线提示'] } },
+  { id: 'quality', label: '画面', options: { performance: ['性能', '帧率优先'], quality: ['画质', '光影效果优先'] } },
+  { id: 'cameraMode', label: '视角', options: { first: ['座舱', '车手第一视角'], third: ['追车', '车后跟随视角'] } },
+  { id: 'guide', label: '赛车线', options: { on: ['开启', '显示推荐行车线'], off: ['关闭', '隐藏推荐行车线'] } },
+]
+
+function settingRow({ label, options }, value, onChange) {
+  const hint = element('small')
+  const name = element('div', 'f1s-race-menu__label', label)
+  name.append(hint)
+  const buttons = Object.entries(options).map(([id, [text]]) => {
+    const node = button('f1s-race-menu__option', text, () => { select(id); onChange(id) })
+    node.dataset.value = id
+    return node
+  })
+  const select = (id) => {
+    hint.textContent = options[id][1]
+    for (const node of buttons) {
+      const isActive = node.dataset.value === id
+      node.classList.toggle('is-active', isActive)
+      node.setAttribute('aria-pressed', String(isActive))
+    }
+  }
+  select(value)
+  const group = element('div', 'f1s-race-menu__options', buttons)
+  group.setAttribute('role', 'group')
+  group.setAttribute('aria-label', label)
+  return element('div', 'f1s-race-menu__row', [name, group])
+}
+
+// iOS only grants motion sensors from inside a tap.
+function askForMotionSensors() {
+  for (const name of ['DeviceOrientationEvent', 'DeviceMotionEvent']) {
+    const request = window[name]?.requestPermission
+    if (typeof request !== 'function') continue
+    request.call(window[name]).catch((error) => console.warn(`[F1S][menu] ${name} permission failed:`, error))
+  }
+}
+
+export function createRaceMenu({ isTouch, isLowPower, setPerformanceMode, bestLap }) {
+  let root = null
+  const hide = () => {
+    root?.remove()
+    root = null
+    document.body.classList.remove('f1s-race-menu-active')
+  }
+  const show = (onStart, onBack) => {
+    hide()
+    let values = { difficulty: 'medium', inputMode: isTouch() ? 'touch' : 'keyboard', commentaryMode: 'commentary', quality: isLowPower() ? 'performance' : 'quality', cameraMode: 'third', guide: 'on' }
+    const rows = SETTINGS.map((setting) => settingRow(setting, values[setting.id], (value) => {
+      values = { ...values, [setting.id]: value }
+      if (setting.id === 'quality') setPerformanceMode(value === 'performance')
+    }))
+    const start = button('f1s-primary f1s-race-menu__start', '开始比赛')
+    start.addEventListener('click', () => {
+      askForMotionSensors()
+      onStart({
+        difficulty: values.difficulty,
+        inputMode: values.inputMode,
+        commentaryMode: values.commentaryMode,
+        cameraMode: values.cameraMode,
+        performanceMode: values.quality === 'performance',
+        racingGuideEnabled: values.guide === 'on',
+      })
+    }, { once: true })
+    const { name = '上海国际赛车场', outline } = currentTrack()
+    const best = bestLap()
+    const track = element('div', 'f1s-race-menu__track', [
+      ...(outline ? [trackOutline(outline)] : []), element('h1', '', name), element('p', '', best ? `个人最快圈 ${best}` : '暂无圈速记录')])
+    root = element('section', 'f1s-screen f1s-race-menu', [trackPhoto(), shade(), element('div', 'f1s-screen__heading', '比赛设置'),
+      track, element('div', 'f1s-race-menu__settings', rows), element('div', 'f1s-screen__footer', [start])])
+    root.setAttribute('aria-label', '比赛设置')
+    if (onBack) root.append(backButton('返回选择赛车', () => { hide(); onBack() }))
+    document.body.append(root)
+    document.body.classList.add('f1s-race-menu-active')
+  }
+  return { show, hide }
+}
+
+/* ---------- loading ---------- */
+
+const DOWNLOAD_END = 76 // percent at which the download is over and the scene is being built
+
+function loadingText(message, percent) {
+  if (/失败/.test(message)) return message.split('\n').slice(1).join('\n')
+  return percent < DOWNLOAD_END ? '正在加载赛道' : '正在准备比赛'
+}
+
+export function createLoadingScreen() {
+  const text = element('p')
+  const percentText = element('div', 'f1ti-track-loading__percent', '0%')
+  const fill = element('i')
+  const { name = '上海国际赛车场' } = currentTrack()
+  const root = element('div', 'f1s-screen f1ti-track-loading', [trackPhoto(), shade(),
+    element('div', 'f1ti-track-loading__text', [element('h1', '', name), text]), percentText,
+    element('div', 'f1ti-track-loading__bar', [fill])])
+  let shown = 0
+  root.setLoadingState = (message, percent) => {
+    shown = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : shown))
+    text.textContent = loadingText(message, shown)
+    percentText.textContent = `${Math.round(shown)}%`
+    fill.style.transform = `scaleX(${shown / 100})`
+  }
+  document.body.append(root)
+  return root
+}
+
+/* ---------- start lights ---------- */
+
+const LIGHT_COUNT = 5
+const GO_TIME = 820
+
+export function createStartLights() {
+  const lamps = Array.from({ length: LIGHT_COUNT }, () => element('i'))
+  const board = element('div', 'f1s-lights', lamps)
+  const word = element('div', 'f1s-go', 'GO')
+  document.body.append(board, word)
+  let timer = 0
+  const light = (count) => {
+    window.clearTimeout(timer)
+    word.classList.remove('is-shown')
+    board.classList.add('is-shown')
+    lamps.forEach((lamp, i) => lamp.classList.toggle('is-lit', i < count))
+  }
+  const hide = () => {
+    window.clearTimeout(timer)
+    board.classList.remove('is-shown')
+    word.classList.remove('is-shown')
+  }
+  // As in a real start: all five go out, and the race is on.
+  const go = () => {
+    light(0)
+    board.classList.remove('is-shown')
+    word.classList.add('is-shown')
+    timer = window.setTimeout(hide, GO_TIME)
+  }
+  return { light, go, hide }
+}
+
+/* ---------- speed and lap time ---------- */
+
+export function createRaceHud({ formatTime }) {
+  let root = null
+  let speed = null
+  let lap = null
+  const hide = () => {
+    root?.remove()
+    root = null
+  }
+  const show = () => {
+    hide()
+    speed = element('b', '', '0')
+    lap = element('span', '', formatTime(0))
+    root = element('div', 'f1s-hud', [
+      element('div', 'f1s-hud__lap', [element('small', '', '当前圈'), lap]),
+      element('div', 'f1s-hud__speed', [speed, element('span', '', 'km/h')])])
+    document.body.append(root)
+  }
+  const write = (node, value) => { if (node.textContent !== value) node.textContent = value }
+  const update = ({ speedKmh, lapMs }) => {
+    if (!root) return
+    write(speed, String(Math.round(speedKmh)))
+    write(lap, formatTime(lapMs))
+  }
+  return { show, hide, update }
+}

@@ -611,53 +611,61 @@
 
   var tracks = [
     {
-      id: 'shanghai', name: '上海国际赛车场', location: '上海 · 中国', flag: '🇨🇳',
-      asset: 'assets/shanghai-standard-ai-creator-144-build209.glb', assetByteLength: 66347900, color: '#e31b23', y: 61.6,
-      landmark: 'assets/track-landmarks/shanghai.jpg', landmarkAlt: '上海东方明珠与浦东天际线',
+      id: 'shanghai', name: '上海国际赛车场', short: '上海', location: '上海 · 中国', flag: '🇨🇳',
+      asset: 'assets/track-shanghai-b213.glb', assetByteLength: 3867940, color: '#e31b23', y: 61.6,
+      landmark: 'assets/track-landmarks/shanghai-b213.webp', landmarkAlt: '上海东方明珠与浦东天际线',
+      outline: 'M26.4 84.5L76.8 72.2L79.3 71.9L80.5 72.3L81.1 72.9L90.4 86.3L94.8 91.8L96.4 92.9L98.4 93.7L99.6 93.5L100 92.7L99.6 91.6L45.8 10L43.5 8.1L40 6.6L37 6.3L34.1 7.2L32.1 8.7L30.8 11.4L30.5 14.5L31.7 17.1L33.2 18.5L34.9 19L36.5 18.3L38.8 15.8L39.7 15.7L40.9 16.1L59.5 46.9L59.8 48.6L59.5 50.2L57.2 53.3L55.6 54.7L53.9 54.8L52.4 54L51.5 52.6L49.7 48.2L48.3 46.6L45.2 45.1L42.7 45L40.2 45.8L37.9 47.7L36.9 49.3L34.1 55.3L32.9 57.1L31.6 58.2L29.3 59.4L27.3 60.1L25.2 60.1L22.6 59.6L19.2 57.8L16.5 55.1L9.7 42.7L6.5 38.7L2.4 35.7L0.8 35.8L0.1 36.9L0.1 38.4L4 49.5L6.4 55L9.4 59.1L20.1 70.8L21.6 72.9L22.3 74.8L22.5 77.5L22 79.5L20.4 81.6L18.8 81.9L17.2 81.3L16.5 80.2L16.4 79.4L17.2 76.5L16.6 74.5L15.6 73.8L14.3 73.5L11.8 74L10.3 75.5L9.5 77.5L9.4 79.6L10.2 82.1L11.2 83.5L12.8 84.9L14.6 86L16.3 86.4L18.4 86.4L26.3 84.5Z',
       path: [[28,17],[44,9],[69,12],[82,26],[80,43],[64,48],[54,40],[47,29],[35,27],[25,38],[18,56],[23,76],[42,88],[63,84],[76,72],[69,61],[50,61],[35,68],[27,59],[31,47],[45,44],[57,53],[72,54],[87,48]]
     },
     {
-      id: 'spa', name: '斯帕-弗朗科尔尚', location: '斯塔沃洛 · 比利时', flag: '🇧🇪',
-      asset: 'assets/spa-francorchamps-2022-meshopt-204.glb', assetByteLength: 40159924, color: '#f3d334', y: 72, scaleX: 1200, scaleZ: 3200, offsetX: 100, offsetZ: 0,
-      landmark: 'assets/track-landmarks/spa.jpg', landmarkAlt: '比利时斯帕小镇',
+      id: 'spa', name: '斯帕-弗朗科尔尚', short: '斯帕', location: '斯塔沃洛 · 比利时', flag: '🇧🇪',
+      asset: 'assets/track-spa-b213.glb', assetByteLength: 3696984, color: '#f3d334', y: 72, scaleX: 1200, scaleZ: 3200, offsetX: 100, offsetZ: 0,
+      landmark: 'assets/track-landmarks/spa-b213.webp', landmarkAlt: '比利时斯帕小镇',
+      outline: 'M35.6 12L29.1 1.6L28.9 0.5L30.4 0L34.6 1.9L38.6 4.2L42.9 7.5L53.7 18.8L58.6 22L59.9 25.4L61.1 30.5L66.3 37.2L69.1 42.1L70.6 45.7L78.9 70.8L80.9 77.3L81.1 79L80.8 80.3L79.1 81.2L78.3 82.5L79.6 88L79.6 88.9L79 90L76.7 92.1L67.5 99L65.1 100L64 99.4L63.4 98.4L63.2 97.5L63.6 95.9L65 94.2L68.1 92.5L68.9 91.7L69.3 90.6L70.2 90.3L70.5 89.8L67.7 82.1L66.4 76.8L64.3 67.9L62.8 65.4L60.9 64.1L55.3 64.1L53.6 64.9L51.9 66.3L49.4 69.9L48 75.4L45.4 82.8L44.7 84.1L43.8 85.2L42.4 85.7L41.2 85.8L37.5 84.3L35.1 84.7L33 87L29.1 94.1L27.5 95.2L26.3 95.1L24.6 94.2L21 91.8L19.4 89.9L18.9 87.6L19.4 84.7L20.7 81.3L22.3 78.9L25.4 75.4L27.7 73.2L38.5 66.6L41 64.5L43.6 60.7L46.8 52.5L46.9 50.3L46.2 47.5L42.6 39.5L41.1 34.3L40.2 25.1L40.6 24.4L42 24.9L42.6 24.8L43 24.3L43 23.6L42.1 21.9L40.9 20.5L35.6 12.1Z',
       path: [[36,76],[45,67],[55,57],[60,46],[70,36],[77,25],[71,17],[58,18],[50,30],[43,35],[35,31],[31,20],[22,25],[20,40],[28,49],[35,48],[39,57],[32,65],[36,76]]
     },
     {
-      id: 'suzuka', name: '铃鹿赛道', location: '铃鹿 · 日本', flag: '🇯🇵',
-      asset: 'assets/suzuka-2001-meshopt-204.glb', assetByteLength: 38823364, color: '#ef3340', y: 28, scaleX: 820, scaleZ: 2050, offsetX: 20, offsetZ: 0,
-      landmark: 'assets/track-landmarks/suzuka.jpg', landmarkAlt: '日本富士山',
+      id: 'suzuka', name: '铃鹿赛道', short: '铃鹿', location: '铃鹿 · 日本', flag: '🇯🇵',
+      asset: 'assets/track-suzuka-b213.glb', assetByteLength: 2152544, color: '#ef3340', y: 28, scaleX: 820, scaleZ: 2050, offsetX: 20, offsetZ: 0,
+      landmark: 'assets/track-landmarks/suzuka-b213.webp', landmarkAlt: '日本富士山',
+      outline: 'M75.4 75.7L75.4 93.2L75.1 95.4L73.6 98L71.4 99.7L69.5 99.9L67.6 98.8L66.9 97.4L66.8 96L67.7 90L67.6 88L66.9 86.2L64.8 83.7L64.3 82.1L64.5 79.9L65.9 76.7L65.9 74.9L65.1 73.1L62.5 70.1L61.8 67.7L62.1 66.2L62.8 64.9L64.1 63.8L66.3 62.6L67.7 61.2L68.2 59.3L67.9 57.1L66.6 54.6L65.4 53.1L63.8 51.9L61.5 50.8L58.9 50.2L55.9 50L49.5 51.4L47.8 51.5L45.7 50.7L42.2 48.3L41.3 46.9L41.4 45.4L46.9 35L49 32.5L50.4 31.5L53.3 30.2L53.9 29.6L54 28.9L53.5 28.1L52.3 27.8L45.8 30.2L43.3 30.4L41.2 30.1L38.3 28.9L35.7 26.6L33.4 23.6L31.9 20.2L31.1 16.8L31.2 13.8L33.2 6.3L33.4 4.8L32.5 2.5L30.7 0.8L29.1 0.1L27.7 0.1L26.1 0.8L25 2.2L24.6 5.6L26.4 12.6L28.3 17.5L30.6 22.2L44 44.2L46.4 46.4L49.2 47.3L54.7 47.2L62.9 46.4L65.9 46.7L67.9 47.7L67.9 48.9L68.2 49.5L71.3 50.5L73.4 52.3L74.7 54.9L75.4 58.4L75.4 75.6Z',
       path: [[72,27],[72,48],[64,59],[53,62],[43,56],[34,48],[25,52],[21,64],[30,76],[43,80],[48,69],[42,58],[52,50],[60,43],[54,35],[43,29],[47,18],[60,12],[70,17],[72,27]]
     },
     {
-      id: 'bahrain', name: '巴林国际赛道', location: '萨基尔 · 巴林', flag: '🇧🇭',
-      asset: 'assets/bahrain-meshopt-204.glb', assetByteLength: 43853120, color: '#ce1126', y: 101, scaleX: 1120, scaleZ: 1320, offsetX: -80, offsetZ: 0,
-      landmark: 'assets/track-landmarks/bahrain.jpg', landmarkAlt: '巴林麦纳麦天际线',
+      id: 'bahrain', name: '巴林国际赛道', short: '巴林', location: '萨基尔 · 巴林', flag: '🇧🇭',
+      asset: 'assets/track-bahrain-b213.glb', assetByteLength: 3081952, color: '#ce1126', y: 101, scaleX: 1120, scaleZ: 1320, offsetX: -80, offsetZ: 0,
+      landmark: 'assets/track-landmarks/bahrain-b213.webp', landmarkAlt: '巴林麦纳麦天际线',
+      outline: 'M82.1 58L80.4 97.3L80.1 98.9L79.3 99.8L78.2 100L77.3 99.7L74.5 96.7L72.3 95.6L70.4 95.7L64.4 97.5L59.8 97.5L19.9 89.9L17.6 89L16.4 87.6L16.1 85.5L17 83.5L18.2 82.4L23.5 79L27.2 75.8L30.2 72L32.2 67.7L33.4 66.3L34.9 65.2L36.4 64.7L38.3 64.5L42.8 65.1L44.6 64.7L46.2 63.8L49 61.1L56 51.5L57.5 50.4L58.7 50.4L59.4 50.8L60.1 51.8L60.3 53L56.5 75.6L56.5 78.6L57 80.7L58.3 82.8L60.5 84.8L61.9 85.3L63.1 84.7L63.5 83.2L64.7 69.3L65.6 56.8L66.7 29.4L66.4 27.2L65.4 25.6L63.5 24.5L61 24.3L58.2 24.9L55.7 26.2L53.6 28.1L52 30.2L49.3 36.8L47.6 39.5L44.3 42.1L40.5 43.3L37.9 43.3L35.4 42.7L27.3 38.7L25.2 37.2L23.7 35.2L23.4 33L24.1 31L25.9 29.2L46 18.3L77.3 0.6L79.1 0L80.6 0.2L82 1.4L82.7 3.2L83.6 6.8L83.9 10.4L82.1 57.8Z',
       path: [[72,80],[72,20],[61,15],[52,26],[45,40],[35,35],[20,29],[12,39],[22,51],[42,55],[48,68],[39,81],[25,84],[19,72],[28,65],[43,67],[53,78],[72,80]]
     },
     {
-      id: 'yas-marina', name: '亚斯码头赛道', location: '阿布扎比 · 阿联酋', flag: '🇦🇪',
-      asset: 'assets/yas-marina-2021-meshopt-204.glb', assetByteLength: 25848992, color: '#00732f', y: 33, scaleX: 760, scaleZ: 720, offsetX: 0, offsetZ: 0,
-      landmark: 'assets/track-landmarks/yas.jpg', landmarkAlt: '阿布扎比城市天际线',
+      id: 'yas-marina', name: '亚斯码头赛道', short: '亚斯码头', location: '阿布扎比 · 阿联酋', flag: '🇦🇪',
+      asset: 'assets/track-yas-marina-b213.glb', assetByteLength: 3063528, color: '#00732f', y: 33, scaleX: 760, scaleZ: 720, offsetX: 0, offsetZ: 0,
+      landmark: 'assets/track-landmarks/yas-b213.webp', landmarkAlt: '阿布扎比城市天际线',
+      outline: 'M37.8 38.2L46.2 54.5L47.7 55.6L49.7 55.4L51.7 54.4L53 53.2L58.8 49.5L60.6 47.6L61.3 45.5L61 40.8L61.5 38.3L62.7 35.8L64.4 34.3L66.5 33.1L68.2 32.6L75.1 32.5L82.5 30L83.6 29.2L85.4 28.6L91.7 25.2L92.2 24.5L92.2 22.8L92.6 22.1L93.4 21.8L98.1 21.8L99.3 21.5L100 20.5L99.6 19.3L98.8 19L94.6 19L21.9 19.5L21.1 19.7L20.9 20.4L22.1 23.7L21.3 24.6L16.7 27.5L11.4 33.8L9.6 36.8L8.6 40.4L7.3 43.3L6 47.8L4.2 52.3L1.7 60.8L1.1 69.2L0 77.4L0.3 78.5L4.5 78.9L5.1 79.4L5.5 80.6L6.7 81L10.9 79.7L13.9 78.6L14.5 78.1L14.4 76.9L6.7 61.5L6.8 59L9 52.2L15.5 48.2L16.6 48.7L19 53.2L19.6 53.8L20.5 53.8L24.3 52.6L26 52.1L26.6 51.5L26.7 50.3L25.8 46.9L19.8 34.8L19.8 33.6L20.7 32.2L21.8 31.4L25.5 27.1L28.1 24.7L30.4 24.4L31.3 25.2L37.8 38.1Z',
       path: [[30,67],[22,54],[23,31],[31,20],[43,21],[47,39],[57,44],[67,36],[77,43],[84,57],[76,70],[61,68],[49,59],[41,68],[30,67]]
     },
     {
-      id: 'barcelona', name: '巴塞罗那-加泰罗尼亚赛道', location: '蒙特梅洛 · 西班牙', flag: '🇪🇸',
-      asset: 'assets/barcelona-catalunya-2023-v157-meshopt-204.glb', assetByteLength: 39384568, color: '#f1bf00', y: 20, scaleX: 3600, scaleZ: 4000, offsetX: 0, offsetZ: 0,
-      landmark: 'assets/track-landmarks/barcelona.jpg', landmarkAlt: '巴塞罗那圣家堂',
+      id: 'barcelona', name: '巴塞罗那-加泰罗尼亚赛道', short: '巴塞罗那', location: '蒙特梅洛 · 西班牙', flag: '🇪🇸',
+      asset: 'assets/track-barcelona-b213.glb', assetByteLength: 4011412, color: '#f1bf00', y: 20, scaleX: 3600, scaleZ: 4000, offsetX: 0, offsetZ: 0,
+      landmark: 'assets/track-landmarks/barcelona-b213.webp', landmarkAlt: '巴塞罗那圣家堂',
+      outline: 'M73.9 44.6L42.2 94L41.1 95.3L40 95.9L38 95.9L34.2 93.8L31.8 93.4L29.5 94.2L22.4 99.1L20.1 99.9L17.5 100L15 99.4L12.8 98.2L10.9 96.4L9.6 94.1L8.7 91.6L8.4 88.4L8.9 84.8L9.8 81.7L11.3 78.6L22.5 61.1L23.8 60.2L25.7 59.7L28.4 60.3L29.8 61.5L30.9 62.9L31.8 66.3L31.6 68.9L30.7 71.3L21.9 85.1L21.8 87.3L22.8 88.8L24.2 89.4L25.6 89.3L37.1 84.2L41.4 81.3L44.5 77.6L48.5 71.4L49 69.2L48.3 67.5L44.7 65L42.7 62.4L36.5 47.5L36.3 44.1L37.1 41.7L38.8 39.6L40.6 38.4L77.1 20.4L79 19.1L79.9 17.6L79.7 16.1L78 14.2L76 13.3L73.8 13L71.1 13.3L69 13.9L65.2 16.8L63.8 17.5L62.1 17.8L60.6 17.5L58.7 16.4L57.4 14.3L57.4 11.7L58.3 9.8L68.8 1.3L70.9 0.3L72.9 0L75.9 0.6L82.5 4.6L88.7 8.9L90.7 11.5L91.3 13L91.6 15L91.3 16.9L90.6 18.6L74 44.5Z',
       path: [[61,84],[39,84],[24,77],[19,64],[24,53],[36,47],[47,43],[56,34],[70,22],[82,20],[87,30],[79,41],[70,47],[76,58],[72,69],[62,72],[61,84]]
     },
     {
-      id: 'marina-bay', name: '滨海湾街道赛道', location: '滨海湾 · 新加坡', flag: '🇸🇬',
-      asset: 'assets/marina-bay-street-circuit-meshopt-204.glb', assetByteLength: 21635636, color: '#ef3340', y: 1, scaleX: 2150, scaleZ: 2150, offsetX: 0, offsetZ: 0,
-      landmark: 'assets/track-landmarks/marina.jpg', landmarkAlt: '新加坡滨海湾金沙与城市天际线',
+      id: 'marina-bay', name: '滨海湾街道赛道', short: '滨海湾', location: '滨海湾 · 新加坡', flag: '🇸🇬',
+      asset: 'assets/track-marina-bay-b213.glb', assetByteLength: 3588196, color: '#ef3340', y: 1, scaleX: 2150, scaleZ: 2150, offsetX: 0, offsetZ: 0,
+      landmark: 'assets/track-landmarks/marina-b213.webp', landmarkAlt: '新加坡滨海湾金沙与城市天际线',
       placement: { x: 0, y: 0, z: 0, yawDeg: 0, scale: 0.5 },
+      outline: 'M2.3 58.6L4.9 76.8L5.9 77.6L9.1 78.2L12.3 81.4L13.5 81.7L14.5 81L15 79.7L15.6 74.6L15.3 72.2L12.5 65.2L11.2 59.6L11.2 56.2L11.5 55.4L12.6 54.5L15.6 53.8L41.1 55.5L43.9 56L47.7 57.7L63.9 67.3L65.8 67.8L66.8 67.2L69.8 63.1L71.4 60.6L73.2 56.9L73.8 56.3L75 56.6L79.4 61.3L83 64.1L84.2 64.4L85.7 63.7L87.3 61.9L100 39.3L99.6 37.7L98.5 35.9L94 32.3L94.3 29.4L93.3 27.2L86.3 21.2L84.3 18.8L82.9 18.4L82.3 18.8L81.8 19.8L79 36.7L78 40.7L73.8 52.5L73.1 53.5L72.2 53.6L71.1 53L59.8 43.8L57.9 43L52.5 42.1L52.1 41.4L51.9 37.7L50.9 36.4L49.8 35.8L36.9 35.2L36.3 35.8L35 40.6L34.5 41.2L33.3 41.4L25.7 40.8L25.1 40L24.3 36.7L23.5 35.8L22.1 35.1L4.5 34.4L3.1 35.2L0.5 39L0 40.6L2.3 58.2Z',
       path: [[63,13],[75,18],[81,29],[76,39],[84,47],[79,58],[68,61],[65,75],[54,87],[41,85],[33,73],[35,61],[24,55],[17,43],[22,31],[36,27],[44,18],[55,21],[63,13]]
     },
     {
-      id: 'red-bull-ring', name: '红牛环赛道', location: '斯皮尔伯格 · 奥地利', flag: '🇦🇹',
-      asset: 'assets/red-bull-ring-2025-meshopt-204.glb', assetByteLength: 24528108, color: '#e30613', y: 1, scaleX: 2048, scaleZ: 1623, offsetX: 0, offsetZ: 0,
-      landmark: 'assets/track-landmarks/austria.jpg', landmarkAlt: '奥地利哈尔施塔特与阿尔卑斯山',
+      id: 'red-bull-ring', name: '红牛环赛道', short: '红牛环', location: '斯皮尔伯格 · 奥地利', flag: '🇦🇹',
+      asset: 'assets/track-red-bull-ring-b213.glb', assetByteLength: 2966108, color: '#e30613', y: 1, scaleX: 2048, scaleZ: 1623, offsetX: 0, offsetZ: 0,
+      landmark: 'assets/track-landmarks/austria-b213.webp', landmarkAlt: '奥地利哈尔施塔特与阿尔卑斯山',
       placement: { x: 0, y: 0, z: 0, yawDeg: 0, scale: 0.125 },
+      outline: 'M32.4 25.9L55.6 19.1L57.1 19.1L58 19.5L73.1 41L82 58.4L84.4 62.3L88.9 67.7L99.9 78.4L99.9 79.4L98.6 80.1L92.1 80.9L87.1 81L79.5 80.4L55.6 76.8L39.5 76.3L37.6 75.7L36.9 75L36.5 74.1L36.6 72.6L38.2 70L40.7 67.6L43.2 65.9L46 64.7L49.4 63.9L53.9 63.9L64.4 65.7L66.4 65.7L67.8 65.3L69.6 64.4L71.3 62.5L72 60.6L72.1 58.1L71.1 55.3L65.4 45.8L63.4 44.3L61 43.6L59 43.7L57.1 44.4L55.5 45.6L52.5 49L50.6 50.6L47.5 52.3L44.6 53.1L10.4 54.6L7.9 54.4L5.6 53.3L4.2 51.8L3.3 50.1L0.4 41.4L0 39L0.9 37.2L3.7 35.1L7.8 33.2L32.2 25.9Z',
       path: [[22,78],[23,51],[30,25],[43,14],[67,15],[82,29],[78,43],[66,50],[78,61],[70,78],[49,87],[31,84],[22,78]]
     }
   ];
@@ -924,6 +932,8 @@
       url: new URL(track.asset, document.baseURI).href,
       landmark: track.landmark,
       landmarkAlt: track.landmarkAlt,
+      landmarkWide: wideLandmark(track),
+      outline: track.outline,
       route: route,
       guideRoute: track.id === 'yas-marina' || track.id === 'barcelona' || track.id === 'marina-bay' || track.id === 'red-bull-ring' ? route.map(function (point) { return point.slice(); }) : null,
       manualGuideRoute: track.id === 'barcelona' && (Boolean(localStorage.getItem(BARCELONA_ROUTE_OVERRIDE_KEY)) || Array.isArray(BARCELONA_BASELINE?.routeXZ)) || track.id === 'marina-bay' && Boolean(localStorage.getItem(MARINA_BAY_ROUTE_OVERRIDE_KEY)),
@@ -955,10 +965,17 @@
   globalThis.__F1TI_TRACK_CONFIG__ = configFor(selectedId);
   globalThis.__F1TI_TRACK_SELECTION_PENDING__ = !new URLSearchParams(location.search).has('trackTuner');
 
+  function detailUrlFor(url) {
+    return url.replace(/-b213\.glb$/, '-detail-b213.glb');
+  }
+
+  var bootedId = null;
+
   function applySelection(id) {
     selectedId = id;
     localStorage.setItem(STORAGE_KEY, id);
     globalThis.__F1TI_TRACK_CONFIG__ = configFor(id);
+    globalThis.__F1TI_ASSETS__.preloadTrack(globalThis.__F1TI_TRACK_CONFIG__.url, detailUrlFor(globalThis.__F1TI_TRACK_CONFIG__.url));
   }
 
   // Rebuild once more at the actual race-start event. The track card can be
@@ -976,6 +993,10 @@
     return node;
   }
 
+  function wideLandmark(track) {
+    return track.landmark.replace('-b213.webp', '-wide-b213.webp');
+  }
+
   function makeLandmark(track) {
     var image = document.createElement('img');
     image.src = track.landmark;
@@ -985,66 +1006,91 @@
     return image;
   }
 
+  // The route of the game itself, drawn from the start line.
+  function makeOutline(track) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'f1s-outline');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('aria-hidden', 'true');
+    var line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', track.outline);
+    line.setAttribute('pathLength', '1');
+    svg.appendChild(line);
+    return svg;
+  }
+
+  // Fades from the picture on screen to the new one: the small version first, then the large one.
+  function showPhoto(stage, track) {
+    [track.landmark, wideLandmark(track)].forEach(function (source) {
+      var image = element('img', 'f1s-screen__photo f1ti-track-select__photo');
+      image.alt = '';
+      image.onload = function () {
+        if (stage.dataset.trackId !== track.id) return;
+        stage.appendChild(image);
+        requestAnimationFrame(function () { image.classList.add('is-shown'); });
+        setTimeout(function () { while (stage.firstChild && stage.firstChild !== image) stage.firstChild.remove(); }, 700);
+      };
+      image.src = source;
+    });
+    stage.dataset.trackId = track.id;
+  }
+
   var bypass = false;
 
   function showSelector(continueButton) {
     if (document.querySelector('.f1ti-track-select')) return;
-    var overlay = element('section', 'f1ti-track-select');
+    var overlay = element('section', 'f1s-screen f1ti-track-select');
     overlay.setAttribute('aria-label', '选择赛道');
-    var header = element('header', 'f1ti-track-select__header');
-    var titles = element('div');
-    titles.appendChild(element('h1', '', '选择比赛赛道'));
-    header.appendChild(titles);
-    var back = element('button', 'f1ti-track-select__back', '返回玩法指南');
+    var stage = element('div');
+    var place = element('p');
+    var name = element('h1');
+    var title = element('div', 'f1ti-track-select__title');
+    title.append(place, name);
+    var back = element('button', 'f1s-page-back');
     back.type = 'button';
+    back.title = '返回玩法指南';
+    back.setAttribute('aria-label', '返回玩法指南');
     back.addEventListener('click', function () { overlay.remove(); });
-    header.appendChild(back);
-    overlay.appendChild(header);
+    overlay.append(stage, element('div', 'f1s-screen__shade'), back, element('div', 'f1s-screen__heading', '选择赛道'), title);
 
     var grid = element('div', 'f1ti-track-select__grid');
-    var cards = [];
-    function renderSelected() {
-      cards.forEach(function (card) {
-        var active = card.dataset.trackId === selectedId;
-        card.classList.toggle('is-selected', active);
-        card.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    }
-    tracks.forEach(function (track) {
+    var cards = tracks.map(function (track) {
       var card = element('button', 'f1ti-track-card');
       card.type = 'button';
       card.dataset.trackId = track.id;
-      card.style.setProperty('--track-accent', track.color);
-      var visual = element('span', 'f1ti-track-card__visual');
-      visual.appendChild(makeLandmark(track));
-      card.appendChild(visual);
-      var meta = element('span', 'f1ti-track-card__meta');
-      meta.appendChild(element('strong', '', track.name));
-      meta.appendChild(element('small', '', track.location));
-      card.appendChild(meta);
-      card.appendChild(element('span', 'f1ti-track-card__flag', track.flag));
-      card.appendChild(element('span', 'f1ti-track-card__check', '已选择'));
+      card.append(makeLandmark(track), element('span', '', track.short));
       card.addEventListener('click', function () {
+        if (track.id === selectedId) return;
         applySelection(track.id);
         renderSelected();
       });
-      cards.push(card);
-      grid.appendChild(card);
+      return card;
     });
-    overlay.appendChild(grid);
+    grid.append.apply(grid, cards);
 
-    var footer = element('footer', 'f1ti-track-select__footer');
-    var summary = element('div', 'f1ti-track-select__summary');
-    function updateSummary() {
+    function renderSelected() {
       var track = tracks.find(function (item) { return item.id === selectedId; }) || tracks[0];
-      summary.textContent = track.flag + '  ' + track.name + ' · ' + track.location;
+      cards.forEach(function (card) {
+        var active = card.dataset.trackId === track.id;
+        card.classList.toggle('is-selected', active);
+        card.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (active) card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+      place.textContent = track.location;
+      name.textContent = track.name;
+      var old = overlay.querySelector('.f1s-outline');
+      if (old) old.remove();
+      overlay.appendChild(makeOutline(track));
+      showPhoto(stage, track);
     }
-    cards.forEach(function (card) { card.addEventListener('click', updateSummary); });
-    updateSummary();
-    footer.appendChild(summary);
-    var confirm = element('button', 'f1ti-track-select__confirm', '确认赛道并进入比赛');
+
+    var footer = element('div', 'f1s-screen__footer');
+    var confirm = element('button', 'f1s-primary f1ti-track-select__confirm', '确认赛道');
     confirm.type = 'button';
     confirm.addEventListener('click', function () {
+      // The running page holds one track; a different one needs a fresh start (the choice is stored).
+      if (bootedId && bootedId !== selectedId) { location.reload(); return; }
+      bootedId = selectedId;
       overlay.remove();
       globalThis.__F1TI_TRACK_SELECTION_PENDING__ = false;
       window.dispatchEvent(new Event('f1ti:track-selected'));
@@ -1053,7 +1099,7 @@
       bypass = false;
     });
     footer.appendChild(confirm);
-    overlay.appendChild(footer);
+    overlay.append(grid, footer);
     document.body.appendChild(overlay);
     renderSelected();
   }

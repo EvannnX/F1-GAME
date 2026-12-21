@@ -12,7 +12,22 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
+    <link rel="modulepreload" crossorigin href="./assets/index-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/garage-studio-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/wheel-parts-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/cockpit-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/cockpit-opening-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/driver-arms-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/suit-cloth-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/driver-view-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/rear-lights-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/car-telemetry-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/garage-style-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/view-switcher-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/screens-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/result-screens-b213.js" />
     <title>Formula TI | 测测你的 Formula TI</title>
+    <link rel="stylesheet" href="./assets/screens-b213.css">
     <style>
       :root {
         --bg: #0a0e1a;
@@ -60,230 +75,29 @@
       #rotate-mask {
         position: fixed;
         inset: 0;
-        z-index: 9999;
+        z-index: 14000;
         display: none;
         align-items: center;
         justify-content: center;
         flex-direction: column;
-        background: var(--bg);
-        color: var(--text);
-        font-size: 18px;
-        gap: 16px;
+        gap: 34px;
+        background: #050607;
+        color: var(--f1s-ink);
+        font: 700 20px/1.4 var(--f1s-font);
       }
       #rotate-mask .icon {
-        width: 64px;
-        height: 64px;
-        border: 3px solid var(--accent);
-        border-radius: 8px;
-        animation: rotate-hint 2s ease-in-out infinite;
+        width: 46px;
+        height: 84px;
+        border: 2px solid #fff;
+        border-radius: 10px;
+        animation: rotate-hint 2.4s cubic-bezier(.6, 0, .2, 1) infinite;
       }
       @keyframes rotate-hint {
-        0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(90deg); }
+        0%, 15%, 100% { transform: rotate(0deg); }
+        50%, 85% { transform: rotate(90deg); }
       }
       @media (orientation: portrait) {
         #rotate-mask { display: flex; }
-      }
-      .f1s-toast {
-        position: fixed;
-        left: 50%;
-        bottom: 40px;
-        transform: translateX(-50%);
-        background: rgba(0, 0, 0, 0.85);
-        color: var(--text);
-        padding: 12px 20px;
-        border-radius: 8px;
-        font-size: 14px;
-        z-index: 10000;
-        max-width: 80vw;
-        text-align: center;
-        animation: toast-in 0.2s ease-out;
-      }
-      @keyframes toast-in {
-        from { opacity: 0; transform: translate(-50%, 10px); }
-        to   { opacity: 1; transform: translate(-50%, 0); }
-      }
-      .f1ti-track-select {
-        position: fixed;
-        inset: 0;
-        z-index: 12000;
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr) auto;
-        gap: 16px;
-        padding: max(24px, env(safe-area-inset-top)) clamp(24px, 5vw, 76px) max(22px, env(safe-area-inset-bottom));
-        overflow: hidden;
-        color: #15171c;
-        background: #d7d9de;
-        font-family: Inter, "Helvetica Neue", Arial, "PingFang SC", sans-serif;
-        isolation: isolate;
-      }
-      .f1ti-track-select::before {
-        content: '';
-        position: absolute;
-        right: -8vw;
-        bottom: -28vh;
-        z-index: -1;
-        width: 70vw;
-        height: 54vh;
-        border: 42px solid rgba(255, 255, 255, .44);
-        border-radius: 50%;
-        transform: rotate(-8deg);
-        pointer-events: none;
-      }
-      .f1ti-track-select::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 7px;
-        background: #d41222;
-        box-shadow: 0 2px 16px rgba(0, 0, 0, .28);
-      }
-      .f1ti-track-select__header,
-      .f1ti-track-select__footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-      }
-      .f1ti-track-select__eyebrow {
-        margin-bottom: 5px;
-        color: #d41222;
-        font-size: 10px;
-        font-weight: 900;
-        letter-spacing: .12em;
-      }
-      .f1ti-track-select h1 { margin: 0; font-size: clamp(25px, 3.2vw, 42px); font-weight: 950; line-height: 1; }
-      .f1ti-track-select p { margin: 7px 0 0; color: #5a5e67; font-size: 13px; font-weight: 650; }
-      .f1ti-track-select button { font-family: inherit; }
-      .f1ti-track-select__back {
-        min-height: 44px;
-        padding: 0 18px;
-        border: 1px solid rgba(21, 23, 28, .22);
-        border-radius: 4px;
-        background: rgba(250, 250, 251, .92);
-        color: #252831;
-        font-weight: 900;
-        cursor: pointer;
-        box-shadow: 0 6px 16px rgba(27, 30, 37, .1);
-      }
-      .f1ti-track-select__grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        min-height: 0;
-        overflow: auto;
-        padding: 2px 4px 10px;
-        scrollbar-color: #b80f1d rgba(255,255,255,.4);
-      }
-      .f1ti-track-card {
-        position: relative;
-        display: grid;
-        grid-template-rows: minmax(86px, 1fr) auto;
-        min-height: 174px;
-        overflow: hidden;
-        padding: 14px;
-        border: 1px solid rgba(21, 23, 28, .14);
-        border-left: 6px solid #b8bbc2;
-        border-radius: 4px;
-        background: rgba(250, 250, 251, .96);
-        color: #252831;
-        text-align: left;
-        cursor: pointer;
-        transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
-        box-shadow: 0 8px 22px rgba(32, 36, 44, .1);
-      }
-      .f1ti-track-card:hover,
-      .f1ti-track-card:focus-visible { border-color: #d41222; outline: none; transform: translateY(-2px); }
-      .f1ti-track-card.is-selected {
-        border-color: #d41222;
-        border-left-color: #d41222;
-        color: #15171c;
-        box-shadow: inset 0 -4px #d41222, 0 12px 28px rgba(32, 36, 44, .18);
-      }
-      .f1ti-track-card__visual {
-        display: grid;
-        min-height: 0;
-        overflow: hidden;
-        place-items: center;
-        margin: -14px -14px 11px;
-        background: #b8bbc2;
-      }
-      .f1ti-track-card__visual img {
-        width: 100%;
-        height: 100%;
-        min-height: 96px;
-        object-fit: cover;
-        filter: saturate(.82) brightness(.88) contrast(1.03);
-        transition: filter .16s ease, transform .2s ease;
-      }
-      .f1ti-track-card.is-selected .f1ti-track-card__visual img {
-        filter: saturate(1.05) brightness(1) contrast(1.04);
-        transform: scale(1.025);
-      }
-      .f1ti-track-card__meta { display: grid; gap: 4px; padding-right: 42px; }
-      .f1ti-track-card__meta strong { font-size: 14px; line-height: 1.2; }
-      .f1ti-track-card__meta small { color: #626771; font-size: 11px; font-weight: 700; }
-      .f1ti-track-card__flag {
-        position: absolute;
-        right: 12px;
-        bottom: 12px;
-        font-size: 27px;
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
-      }
-      .f1ti-track-card__check {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        display: none;
-        padding: 5px 8px;
-        border-radius: 999px;
-        background: #b80f1d;
-        color: #fff;
-        font-size: 9px;
-        font-weight: 950;
-      }
-      .f1ti-track-card.is-selected .f1ti-track-card__check { display: block; }
-      .f1ti-track-select__footer { border-top: 1px solid rgba(21, 23, 28, .18); padding-top: 14px; }
-      .f1ti-track-select__summary { color: #4d515a; font-size: 14px; font-weight: 900; }
-      .f1ti-track-select__confirm {
-        min-width: min(340px, 48vw);
-        min-height: 58px;
-        padding: 0 28px;
-        border: 2px solid #fff;
-        border-radius: 6px;
-        background: #b80f1d;
-        color: #fff;
-        font-size: 17px;
-        font-weight: 950;
-        cursor: pointer;
-        box-shadow: 0 12px 26px rgba(81, 7, 14, .28);
-        transition: background .14s ease, transform .14s ease;
-      }
-      .f1ti-track-select__confirm:hover,
-      .f1ti-track-select__confirm:focus-visible {
-        background: #d41222;
-        outline: none;
-        transform: translateY(-2px);
-      }
-      @media (max-width: 900px) {
-        .f1ti-track-select { gap: 10px; padding: 14px; }
-        .f1ti-track-select__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-        .f1ti-track-card { min-height: 138px; padding: 9px; border-left-width: 5px; }
-        .f1ti-track-card__visual { min-height: 68px; margin: -9px -9px 8px; }
-        .f1ti-track-card__visual img { min-height: 72px; }
-        .f1ti-track-card__meta strong { font-size: 12px; }
-        .f1ti-track-card__meta small { font-size: 9px; }
-        .f1ti-track-select h1 { font-size: 23px; }
-        .f1ti-track-select p, .f1ti-track-select__eyebrow { display: none; }
-        .f1ti-track-select__footer { padding-top: 8px; }
-        .f1ti-track-select__confirm { min-height: 48px; font-size: 14px; }
-      }
-      @media (max-height: 620px) {
-        .f1ti-track-select__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .f1ti-track-card { min-height: 122px; grid-template-rows: minmax(58px, 1fr) auto; }
-        .f1ti-track-card__flag { font-size: 22px; }
       }
       .f1ti-tuner-launch {
         position: fixed;
@@ -443,20 +257,21 @@
         document.documentElement.dataset.f1tiStartupError = String(reason && (reason.stack || reason.message) || reason || '页面启动失败');
       });
     </script>
-    <script src="./yas-marina-baseline-data.js?v=65-race-boot-watchdog-212"></script>
-    <script src="./track-calibration-snapshot-177.js?v=65-race-boot-watchdog-212"></script>
-    <script src="./barcelona-baseline-data.js?v=65-race-boot-watchdog-212"></script>
-    <script src="./marina-bay-baseline-data.js?v=65-race-boot-watchdog-212"></script>
-    <script src="./red-bull-ring-baseline-data.js?v=65-race-boot-watchdog-212"></script>
-    <script src="./track-selector.js?v=65-race-boot-watchdog-212"></script>
-    <script src="./track-tuner.js?v=65-race-boot-watchdog-212"></script>
-<script type="module" crossorigin src="./assets/index-BlSzAKoK.js?v=65-race-boot-watchdog-212"></script>
+    <script src="./yas-marina-baseline-data.js?v=66-fast-load-213"></script>
+    <script src="./track-calibration-snapshot-177.js?v=66-fast-load-213"></script>
+    <script src="./barcelona-baseline-data.js?v=66-fast-load-213"></script>
+    <script src="./marina-bay-baseline-data.js?v=66-fast-load-213"></script>
+    <script src="./red-bull-ring-baseline-data.js?v=66-fast-load-213"></script>
+    <script src="./asset-loader.js?v=66-fast-load-213"></script>
+    <script src="./track-selector.js?v=66-fast-load-213"></script>
+    <script src="./track-tuner.js?v=66-fast-load-213"></script>
+<script type="module" crossorigin src="./assets/index-b213.js"></script>
   </head>
   <body>
     <div id="app"></div>
     <div id="rotate-mask">
       <div class="icon"></div>
-      <div>请旋转设备至横屏</div>
+      <div>请横屏游戏</div>
     </div>
   </body>
 </html>

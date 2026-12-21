@@ -1,0 +1,41 @@
+{
+  "pictures": {
+    "Dispaly_pit_IN": "PIT_animato.png",
+    "sha_sponsors_2012_03_01": "rolex_board_a.png",
+    "Emirates_bet": "Emirates_better.png",
+    "Pirelli_1": "Pirelli_pan.png",
+    "Rolex_pan": "rolex_board_b.png",
+    "never_D": "Heine_no.png",
+    "Heinek": "PAT_Einak_basso.png",
+    "DHL_pan": "f1_board_b.png",
+    "Pertonas_pan": "Petronas_sign_cina.png",
+    "Emirates_better": "Emirates_better.png",
+    "sha_sponsors_2012_01_02": "sponsor_backboard_02.png",
+    "sha_sponsors_2012_02_02": "Petronas_sign.png",
+    "sha_sponsors_2012_02_01": "helix_board_c.png",
+    "sha_sponsors_2012_11_02": "lg_board_a.png",
+    "high_floor_sponsors_09": "fly_emirates_terrain_a.png",
+    "new_DHL": "f1_board_b.png",
+    "Heinek_BIG": "PAT_Einak_basso.png",
+    "NeverD": "Heine_no.png",
+    "new_heineken": "lg_board_a.png",
+    "Blocchi": "BLocchi_sponsor.png",
+    "Fly_bettrer": "fly_better.png",
+    "Formula__1000": "Formula_1000.png",
+    "sha_sponsors_2012_03_02": "f1_board_a.png",
+    "Blok_DIST": "Blocchi_dist.png",
+    "#Material-03": "Blocchi_dist.png",
+    "test_Heinek": "PAT_Einak_basso.png",
+    "high_floor_sponsors_08": "rolex_terrain_a.png",
+    "wall8": "allianz_board_a.png",
+    "Prato": "grass.png",
+    "32": "grass.png"
+  },
+  "tileMetres": {
+    "Prato": 12,
+    "32": 12
+  },
+  "pushBackMetres": {
+    "sha_sponsors_2012_01_02": 0.12
+  }
+}
