@@ -7,9 +7,10 @@ import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDec
 import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b216.js";
 import { createWordmark } from "./wordmark-b215.js";
 import { createIntroFilm } from "./intro-film-b215.js";
+import { filmArrived } from "./home-film-b218.js";
 import { matchStyle } from "./driver-match-b214.js";
-import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b217.js";
-import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b217.js";
+import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b218.js";
+import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b218.js";
 import { createContactSolver, movePassOffset, planTraffic } from "./traffic-b214.js";
 import { createRideHeight, fitRideSurface, PROBE_LENGTH_M, PROBE_WIDTH_M } from "./ride-height-b214.js";
 import { CARS_2026, findWheelRigs, RIGGED, rivalCars, rollWheels } from "./cars-2026-b214.js";
@@ -20423,6 +20424,7 @@ function Fg(e) {
             r.textContent = "重试", t.classList.remove("f1s-home--launching");
         }));
     }), {
+        filmArrived: filmArrived(a, r),
         destroy: l
     };
 }
@@ -29757,8 +29759,7 @@ function aS() {
         if (!e) throw new Error("#app container not found");
         return void yF(e);
     }
-    preloadRaceAssets();
-    if (null !== QM() || PA() || dk() || qA() || zw() || vA()) return void tS();
+    if (null !== QM() || PA() || dk() || qA() || zw() || vA()) return preloadRaceAssets(), void tS();
     let e = () => {};
     const t = new Promise(t => {
         e = t;
@@ -29781,7 +29782,7 @@ function aS() {
     // The complete asset set is close to 1 GB and used to compete with the
     // selected track, car models and final startup requests on production.
     // Tracks remain browser-cached after their normal on-demand load.
-    window.addEventListener(eS, s), r(), tM || (tM = t.then(() => {
+    window.addEventListener(eS, s), r(), a.filmArrived.then(preloadRaceAssets), tM || (tM = t.then(() => {
         console.info("[F1S] bulk runtime cache warmup disabled; assets load on demand");
     }).catch(e => {
         console.warn("[F1S] runtime startup completion skipped:", e);
