@@ -1,15 +1,19 @@
-import { addBakedLight } from "./baked-light-b214.js";
-import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDecals } from "./scene-look-b214.js";
-import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b214.js";
+import { addSunShadow, bakedSun, shadeCar } from "./sun-shadow-b216.js";
+import { EVENING, eveningSun, isEvening, lightEvening } from "./evening-b216.js";
+import { addBakedLight } from "./baked-light-b216.js";
+import { glazeBridges } from "./bridge-glass-b216.js";
+import { addGroundDetail } from "./ground-detail-b216.js";
+import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDecals, mendFaces } from "./scene-look-b216.js";
+import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b216.js";
 import { createWordmark } from "./wordmark-b215.js";
 import { createIntroFilm } from "./intro-film-b215.js";
 import { matchStyle } from "./driver-match-b214.js";
-import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b214.js";
-import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b214.js";
+import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b216.js";
+import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b216.js";
 import { createContactSolver, movePassOffset, planTraffic } from "./traffic-b214.js";
 import { createRideHeight, fitRideSurface, PROBE_LENGTH_M, PROBE_WIDTH_M } from "./ride-height-b214.js";
 import { CARS_2026, findWheelRigs, RIGGED, rivalCars, rollWheels } from "./cars-2026-b214.js";
-import { createGarageStudio, groundCar } from "./garage-studio-b215.js";
+import { createGarageStudio, groundCar } from "./garage-studio-b216.js";
 import { attachWheelParts } from "./wheel-parts-b213.js";
 import { attachCockpit } from './cockpit-b214.js';
 import { createDriverView } from './driver-view-b214.js';
@@ -14938,7 +14942,10 @@ function Eu(e, t = {}) {
         const t = new bu(i, r);
         g.addPass(t), u || (F = new mu(new St(e.clientWidth, e.clientHeight), .22, .24, .88), 
         g.addPass(F)), _ = new du(Mu), _.uniforms.strength.value = x, 
-        _.enabled = x > .001, g.addPass(_), g.addPass(new Fu), g.addPass(new du(GRADE));
+        _.enabled = x > .001, g.addPass(_), g.addPass(new Fu);
+        const grade = new du(GRADE);
+        if (isEvening()) for (const [name, value] of Object.entries(EVENING.grade)) grade.uniforms[name].value = value;
+        g.addPass(grade);
     }, w = () => {
         if (g || y) return;
         y = new hu(o), y.addPass(new bu(i, r)), v = new du(Mu), v.uniforms.strength.value = x, 
@@ -14949,6 +14956,8 @@ function Eu(e, t = {}) {
         g?.dispose(), g = null, F = null, _ = null;
     };
     k();
+    const evening = isEvening();
+    evening && eveningSun(Au, bakedSun(globalThis.__F1TI_TRACK_CONFIG__?.id) ?? void 0);
     const S = new Af(16768944, 4.8);
     S.position.copy(Au), S.castShadow = !0;
     const T = () => {
@@ -14975,15 +14984,15 @@ function Eu(e, t = {}) {
     U.compileEquirectangularShader();
     const G = Tu();
     P = U.fromEquirectangular(G), i.environment = P.texture, G.dispose(), U.dispose(), 
-    (new cf).load(_u, picture => {
+    (new cf).load(evening ? EVENING.sky : _u, picture => {
         try {
-            const e = new bl(groundedSky(picture.image, Au));
+            const e = new bl(evening ? groundedSky(picture.image, Au, EVENING.sunInPicture, EVENING.ground) : groundedSky(picture.image, Au));
             picture.dispose(), e.mapping = V, e.colorSpace = Qe, e.generateMipmaps = !1, e.minFilter = Q;
             const t = new rr(o), a = t.fromEquirectangular(e);
             P?.dispose(), I?.dispose(), P = a, I = e, i.background = "rain" === j?.precipitation ? new Tn(j.sky) : e, 
             i.environment = a.texture;
             const n = "rain" === j?.precipitation;
-            i.backgroundIntensity = n ? .58 : 1, i.environmentIntensity = n ? .68 : 1, t.dispose();
+            i.backgroundIntensity = n ? .58 : 1, i.environmentIntensity = n ? .68 : evening ? EVENING.environment : 1, t.dispose();
         } finally {
             L();
         }
@@ -15073,7 +15082,7 @@ function Eu(e, t = {}) {
             E.color.set(t ? "#9eb2bd" : e.nightMode ? "#7aa7ff" : "#9fc7ff"), E.intensity = t ? .62 : e.nightMode ? 1.55 : 1.15, 
             o.toneMappingExposure = t ? e.exposure : Math.max(e.exposure, e.nightMode ? 1.08 : 1.22), 
             i.backgroundIntensity = t ? .58 : 1, i.environmentIntensity = t ? .68 : 1, C.setWeather(e), 
-            F && (F.strength = t ? .12 : e.nightMode ? .26 : .22);
+            F && (F.strength = t ? .12 : e.nightMode ? .26 : .22), evening && !t && !e.nightMode && lightEvening({ scene: i, sun: S, fill: E, hemisphere: D, renderer: o, bloom: F });
         },
         updateShadowFollow: e => {
             // The shadow travels with the car. Moving it in whole texels keeps its edge still.
@@ -19411,7 +19420,7 @@ function um(e = {}) {
             jp(_), _.traverse(e => {
                 const t = e;
                 t.isMesh && (t.castShadow = !0, t.receiveShadow = !0, Lp(t));
-            }), finishCar(_), a.getObjectByName("car-contact-shadow") || a.add(createContactShadow(COCKPIT_CLASSES));
+            }), finishCar(_), isEvening() && shadeCar(_), a.getObjectByName("car-contact-shadow") || a.add(createContactShadow(COCKPIT_CLASSES));
             const x = dm(e, _);
             if ("pending" !== p.wheelStrategy && 4 !== x.length) throw v?.dispose(), N(_), new Error(`${e} wheel profile produced ${x.length}/4 rigs; refusing an unsafe model swap`);
             if (L || b !== C) return v?.dispose(), void N(_);
@@ -24908,7 +24917,7 @@ function px(e, t) {
     } else fx.BatchedMesh.call(this, e, t);
 }
 
-const mx = "" + new URL("track-shanghai-b213.glb", import.meta.url).href;
+const mx = "" + new URL("track-shanghai-b216.glb", import.meta.url).href;
 
 new ra(195.47552490234375, 40.55998707532034, -147.96149939140832);
 
@@ -25500,7 +25509,7 @@ function aA(e, t, a) {
 const TRACK_IMAGES = new Map, TRACK_PARTS = new Map, TRACK_CHUNKS = new Map, DETAIL_GRACE_MS = 100;
 
 function trackDetailUrl(e) {
-    return e.replace(/-b213\.glb$/, "-detail-b213.glb");
+    return e.replace(/-(b\d+)\.glb$/, "-detail-$1.glb");
 }
 
 // Remember which mesh came from which GLB part before the game edits or tiles the track.
@@ -25535,6 +25544,7 @@ async function loadTrackDetail(e, t) {
         const t = e.userData.part ?? e.parent?.userData.part;
         i.has(t) ? i.get(t).push(e) : i.set(t, [ e ]);
     });
+    let l = performance.now();
     const r = [];
     for (const [ e, t ] of i) {
         const a = TRACK_PARTS.get(e);
@@ -25552,6 +25562,8 @@ async function loadTrackDetail(e, t) {
             })
         });
     }
+    // In small steps, so a race that has begun does not stutter.
+    for (const { tiles: e } of r) for (const t of e) mendFaces([ t ]), performance.now() - l > DETAIL_WORK_MS && (await new Promise(e => setTimeout(e)), l = performance.now());
     return console.info(`[F1S] track detail ready: ${r.length}/${i.size} parts, ${o.length} textures`), { parts: r, images: o };
 }
 
@@ -28134,7 +28146,7 @@ function Dw(e, t = {}) {
         if (r.traverse(e => {
             const t = e;
             t.isMesh && (t.castShadow = !0, t.receiveShadow = !1, t.frustumCulled = !0);
-        }), finishCar(r), isRigged ? r.scale.setScalar((t.targetLengthM ?? 5) / 5) : Tw(r, t), n) {
+        }), finishCar(r), isEvening() && shadeCar(r), isRigged ? r.scale.setScalar((t.targetLengthM ?? 5) / 5) : Tw(r, t), n) {
             const e = new Es;
             e.rotation.y = Math.PI, e.add(r);
             const t = (new ca).setFromObject(e), a = t.getCenter(new ra);
@@ -30502,7 +30514,7 @@ function wS(e) {
                 const e = "chase" === H ? ne : RM[H] ?? ne;
                 cameraFollow.update(frameSeconds, B.state.heading, f);
                 cameraNormal.lerp(B.state.normal, 1 - Math.exp(-CAMERA_TILT_RATE * frameSeconds)).normalize(), 
-                AS(r.camera, B.state.pos, cameraFollow.heading(e), cameraNormal, cameraFollow.settings(e, P.group.scale.x), A, U, Ae, "tvPod" === H ? .08 : "sidepod" === H ? .04 : .65, e.side ?? 0, e.sideAim ?? 0);
+                AS(r.camera, B.state.pos, cameraFollow.heading(e), cameraNormal, cameraFollow.settings(e, P.group.scale.x), A, U, Ae, "sidepod" === H ? .04 : e.near ?? .65, e.side ?? 0, e.sideAim ?? 0);
             }
             if (t && a) {
                 const n = 1 - Math.exp(10 * -e);
@@ -30981,8 +30993,11 @@ function wS(e) {
             const e = F;
             F = null, s.hide(), g(e);
         }
-        finishTrack(x.group);
-        new URLSearchParams(window.location.search).has("plainLight") || addBakedLight(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
+        finishTrack(x.group, isEvening() ? EVENING.road : void 0);
+        glazeBridges(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
+        new URLSearchParams(window.location.search).has("plainLight") || addBakedLight(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id, isEvening() ? { grainDepth: EVENING.grain } : void 0);
+        isEvening() && !v.nightMode && !v.precipitation && addSunShadow(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id, Au);
+        new URLSearchParams(window.location.search).has("plainGround") || addGroundDetail(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
         const trackDetailReady = x.loadDetail().catch(e => (console.warn("[F1S] track detail skipped:", e), 
         null));
         const attachTrackDetail = async () => {

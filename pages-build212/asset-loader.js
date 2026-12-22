@@ -14,6 +14,12 @@
   var active = 0;
   var activeUrgent = 0;
   var idleWaiters = [];
+  // Speed of the line so far: bytes that arrived while something was downloading.
+  var SLOW_BYTES_PER_S = 2.5e6;
+  var MIN_SAMPLE_MS = 400;
+  var received = 0;
+  var busySince = 0;
+  var busyMs = 0;
 
   function absolute(url) { return new URL(url, document.baseURI).href; }
   function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
@@ -43,6 +49,7 @@
         touch();
         chunks.push(step.value);
         loaded += step.value.byteLength;
+        received += step.value.byteLength;
         entry.loaded = loaded;
         if (performance.now() - lastNotice >= PROGRESS_INTERVAL_MS) {
           lastNotice = performance.now();
@@ -80,6 +87,7 @@
   }
 
   function start(entry, urgent) {
+    if (active === 0) busySince = performance.now();
     active += 1;
     if (urgent) activeUrgent += 1;
     entry.started = true;
@@ -88,6 +96,7 @@
       entry.reject(error);
     }).then(function () {
       active -= 1;
+      if (active === 0) busyMs += performance.now() - busySince;
       if (urgent) activeUrgent -= 1;
       pump();
     });
@@ -143,6 +152,11 @@
       preloadedTrack = wanted;
       request(url, true);
       if (detailUrl) request(detailUrl, false, true);
+    },
+    // Whether big pictures would hold up what the race needs. Unknown counts as fast.
+    isSlow: function () {
+      var ms = busyMs + (active > 0 ? performance.now() - busySince : 0);
+      return ms > MIN_SAMPLE_MS && received / ms * 1000 < SLOW_BYTES_PER_S;
     },
     // Resolves once none of these files is still waiting or downloading, whether or not they arrived.
     settled: function (urls) {

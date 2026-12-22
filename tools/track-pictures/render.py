@@ -35,7 +35,8 @@ def load(path):
 line = json.loads((assets / f"racing-lines/{track}-b214.json").read_text())
 unit = 1 / line["scale"]  # the game shrinks some circuits and their cars
 P = np.array(line["points"])
-base_file, detail_file = assets / f"track-{track}-b213.glb", assets / f"track-{track}-detail-b213.glb"
+base_file = next(p for p in sorted(assets.glob(f"track-{track}-b*.glb")))
+detail_file = next(p for p in sorted(assets.glob(f"track-{track}-detail-b*.glb")))
 doc = read_json(base_file)
 base = load(base_file)
 by_mesh = {o.data.name.split(".")[0]: o for o in base if o.type == "MESH"}

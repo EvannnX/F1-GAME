@@ -9,7 +9,7 @@ const UNSET_ROUGHNESS = 0.6 // what a model has where its maker set nothing
  * The sky picture as a canvas: its bright water becomes ground, so nothing is lit from below by it, and it is turned
  * until its sun stands where the light of the scene comes from.
  */
-export function groundedSky(image, sun, sunInPicture = 0.5135) {
+export function groundedSky(image, sun, sunInPicture = 0.5135, { near = GROUND_COLOUR, haze = GROUND_COLOUR.map((v, i) => v + [70, 78, 88][i]) } = {}) {
   const { width, height } = image
   const canvas = Object.assign(document.createElement('canvas'), { width, height })
   const pen = canvas.getContext('2d')
@@ -18,11 +18,10 @@ export function groundedSky(image, sun, sunInPicture = 0.5135) {
   pen.drawImage(image, shift, 0)
   pen.drawImage(image, shift - width, 0)
   const horizon = height * 0.5
-  const [r, g, b] = GROUND_COLOUR
   const fade = pen.createLinearGradient(0, horizon - height * 0.008, 0, horizon + height * HORIZON_FADE)
-  fade.addColorStop(0, `rgba(${r + 70},${g + 78},${b + 88},0)`)
-  fade.addColorStop(0.3, `rgba(${r + 70},${g + 78},${b + 88},1)`)
-  fade.addColorStop(1, `rgb(${r},${g},${b})`)
+  fade.addColorStop(0, `rgba(${haze},0)`)
+  fade.addColorStop(0.3, `rgba(${haze},1)`)
+  fade.addColorStop(1, `rgb(${near})`)
   pen.fillStyle = fade
   pen.fillRect(0, horizon - height * 0.008, width, height)
   return canvas
@@ -135,8 +134,95 @@ function flatMaterials(root) {
   return flat
 }
 
+const DOUBLE_SIDE = 2
+const AGAINST = 0.5
+
+/** Calls `visit` with the corners of every face and how far each corner's normal agrees with the face, -1 to 1. */
+function eachFace({ index, attributes: { position, normal } }, visit) {
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2)
+    const x = position.getX(a), y = position.getY(a), z = position.getZ(a)
+    const ux = position.getX(b) - x, uy = position.getY(b) - y, uz = position.getZ(b) - z
+    const vx = position.getX(c) - x, vy = position.getY(c) - y, vz = position.getZ(c) - z
+    const fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx
+    const size = Math.sqrt(fx * fx + fy * fy + fz * fz)
+    if (size === 0) continue
+    const agree = (corner) => {
+      const nx = normal.getX(corner), ny = normal.getY(corner), nz = normal.getZ(corner)
+      return (fx * nx + fy * ny + fz * nz) / (size * Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
+    }
+    visit(i, a, b, c, agree(a), agree(b), agree(c))
+  }
+}
+
+const isSplit = (...agree) => Math.max(...agree) > AGAINST && Math.min(...agree) < -AGAINST
+
+/** Corners of one face whose normals point to opposite sides cancel each other out: turn them to the same side. */
+function alignNormals(geometry) {
+  const { normal } = geometry.attributes
+  let hasSplit = false
+  eachFace(geometry, (i, a, b, c, ka, kb, kc) => { hasSplit ||= isSplit(ka, kb, kc) })
+  if (!hasSplit) return
+  // Joined corners form groups; `flipped` says whether a corner points the other way than the head of its group.
+  const head = Int32Array.from({ length: normal.count }, (_, i) => i)
+  const flipped = new Uint8Array(normal.count)
+  const find = (corner) => {
+    let at = corner, turn = 0
+    while (head[at] !== at) { turn ^= flipped[at]; at = head[at] }
+    for (let i = corner, left = turn; head[i] !== i;) {
+      const next = head[i], own = flipped[i]
+      head[i] = at
+      flipped[i] = left
+      left ^= own
+      i = next
+    }
+    return [at, turn]
+  }
+  const join = (a, b, ka, kb) => {
+    if (Math.abs(ka) < AGAINST || Math.abs(kb) < AGAINST) return
+    const [ha, ta] = find(a), [hb, tb] = find(b)
+    if (ha === hb) return
+    head[hb] = ha
+    flipped[hb] = ta ^ tb ^ (ka * kb < 0 ? 1 : 0)
+  }
+  eachFace(geometry, (i, a, b, c, ka, kb, kc) => {
+    join(a, b, ka, kb)
+    join(b, c, kb, kc)
+    join(a, c, ka, kc)
+  })
+  for (let i = 0; i < normal.count; i += 1) {
+    if (find(i)[1]) normal.setXYZ(i, -normal.getX(i), -normal.getY(i), -normal.getZ(i))
+  }
+  normal.needsUpdate = true
+}
+
+/** A face wound against its own normals is lit from behind whichever side one looks at, so it is black: turn it round. */
+function turnFaces(geometry) {
+  const { index } = geometry
+  let turned = 0
+  eachFace(geometry, (i, a, b, c, ka, kb, kc) => {
+    if (ka + kb + kc >= -3 * AGAINST) return
+    index.setX(i + 1, c)
+    index.setX(i + 2, b)
+    turned += 1
+  })
+  if (turned > 0) index.needsUpdate = true
+}
+
+/** Mends the black faces of the track models. Done once per mesh while loading; costs nothing during the race. */
+export function mendFaces(meshes) {
+  const seenFromBothSides = ({ isMesh, geometry, material }) =>
+    isMesh && geometry.index && geometry.attributes.normal && [material].flat().every((one) => one?.side === DOUBLE_SIDE)
+  const geometries = new Set(meshes.filter(seenFromBothSides).map(({ geometry }) => geometry))
+  geometries.forEach(alignNormals)
+  geometries.forEach(turnFaces)
+}
+
 /** The track models switch reflections off almost everywhere, which leaves flat paper colours. */
-export function finishTrack(root) {
+export function finishTrack(root, { roughness = GROUND_ROUGHNESS, specular = GROUND_SPECULAR } = {}) {
+  const meshes = []
+  root.traverse((one) => meshes.push(one))
+  mendFaces(meshes)
   laySheets(root)
   const ground = flatMaterials(root)
   for (const material of materialsOf(root)) {
@@ -147,8 +233,8 @@ export function finishTrack(root) {
       material.needsUpdate = true
     }
     if (ground.has(material) && !GLOSSY.test(material.name)) {
-      material.roughness = Math.max(material.roughness, GROUND_ROUGHNESS)
-      if (material.specularIntensity !== undefined) material.specularIntensity = GROUND_SPECULAR
+      material.roughness = LEAVES_AND_GRASS.test(material.name) ? Math.max(material.roughness, GROUND_ROUGHNESS) : roughness
+      if (material.specularIntensity !== undefined) material.specularIntensity = LEAVES_AND_GRASS.test(material.name) ? GROUND_SPECULAR : specular
       material.needsUpdate = true
       continue
     }
@@ -201,14 +287,14 @@ export function createContactShadow(T, { width = 2.35, length = 5.9, height = 0.
 export const GRADE = {
   uniforms: {
     tDiffuse: { value: null }, contrast: { value: 0.35 }, saturation: { value: 0.9 },
-    vignetteStrength: { value: 0.16 }, grain: { value: 0.018 },
+    vignetteStrength: { value: 0.16 }, grain: { value: 0.018 }, warmth: { value: 0 },
   },
   vertexShader: `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse;
-    uniform float contrast, saturation, vignetteStrength, grain;
+    uniform float contrast, saturation, vignetteStrength, grain, warmth;
     varying vec2 vUv;
     void main() {
       vec3 color = clamp( texture2D( tDiffuse, vUv ).rgb, 0.0, 1.0 );
@@ -216,6 +302,8 @@ export const GRADE = {
       color = mix( vec3( luma ), color, saturation );
       color = clamp( color, 0.0, 1.0 );
       color = mix( color, color * color * ( 3.0 - 2.0 * color ), contrast );
+      // Warm lights, slightly cool shadows.
+      color *= mix( vec3( 1.0 ), mix( vec3( 0.95, 0.98, 1.06 ), vec3( 1.06, 1.0, 0.88 ), smoothstep( 0.05, 0.6, luma ) ), warmth );
       color *= mix( 1.0 - vignetteStrength, 1.0, smoothstep( 0.82, 0.24, distance( vUv, vec2( 0.5 ) ) ) );
       float noise = fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5;
       gl_FragColor = vec4( color + noise * grain, 1.0 );

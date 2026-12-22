@@ -1,12 +1,13 @@
-// Cameras outside the cockpit. As in a broadcast or EA's F1 games the lens is wide, opens with speed, and the
+// Cameras outside the cockpit, matched to EA's F1 25: low and close behind the car with a calm lens that opens a little
+// with speed. From behind the car fills a third of the picture and the horizon lies just above the middle. The
 // chase cameras turn a moment after the car, so the car is seen turning.
 
 /** Distances in metres on a full-size car, angles in degrees. `topFov` is the lens at top speed. */
 export const CAMERA_VIEWS = {
-  chase: { backDistance: 6.2, upDistance: 2.2, lookAhead: 18, lookUp: -0.25, fov: 50, topFov: 61, stretch: 0.45, turnLag: 1 },
-  chaseFar: { backDistance: 10.4, upDistance: 3.3, lookAhead: 22, lookUp: -0.1, fov: 47, topFov: 58, stretch: 0.8, turnLag: 1 },
-  // On the T-shaped camera mount above the engine intake.
-  tvPod: { backDistance: 0.4, upDistance: 1.2, lookAhead: 15, lookUp: -1.9, fov: 54, topFov: 62, stretch: 0, turnLag: 0 },
+  chase: { backDistance: 5.6, upDistance: 1.55, lookAhead: 18, lookUp: 0.5, fov: 43, topFov: 45, stretch: 0.15, turnLag: 1 },
+  chaseFar: { backDistance: 8.4, upDistance: 2.1, lookAhead: 20, lookUp: 0.75, fov: 43, topFov: 47, stretch: 0.4, turnLag: 1 },
+  // In the T-shaped camera mount, looking over the halo. `near` leaves out the mount itself, as the real lens does.
+  tvPod: { backDistance: 0.68, upDistance: 1.1, lookAhead: 15, lookUp: 0.3, fov: 50, topFov: 52, stretch: 0, turnLag: 0, near: 0.5 },
   sidepod: { backDistance: 2.2, upDistance: 0.94, side: 1, sideAim: 0.5, lookAhead: 23, lookUp: -0.28, fov: 46, topFov: 54, stretch: 0, turnLag: 0 },
 }
 

@@ -5,8 +5,8 @@ import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const opts = Object.fromEntries(process.argv.slice(2).map((arg) => {
-  const [key, value = 'true'] = arg.replace(/^--/, '').split('=')
-  return [key, value]
+  const [key, ...value] = arg.replace(/^--/, '').split('=')
+  return [key, value.length ? value.join('=') : 'true']
 }))
 const require = createRequire(`${opts.modules ?? process.cwd()}/`)
 const puppeteer = require('puppeteer-core')

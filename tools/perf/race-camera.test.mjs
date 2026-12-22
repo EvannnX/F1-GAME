@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CAMERA_VIEWS, createCameraFollow } from '../../pages-build212/assets/race-camera-b214.js'
+import { CAMERA_VIEWS, createCameraFollow } from '../../pages-build212/assets/race-camera-b216.js'
 
 const DT = 1 / 60
 const run = (follow, seconds, headingAt, speed) => {

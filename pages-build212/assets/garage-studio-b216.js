@@ -256,7 +256,7 @@ export function createGarageStudio(T, { renderer, scene, camera, isCoarse }) {
   show(0)
 
   const picture = new Image()
-  picture.src = isCoarse ? PANORAMA_SMALL : PANORAMA
+  picture.src = isCoarse || globalThis.__F1TI_ASSETS__?.isSlow() ? PANORAMA_SMALL : PANORAMA
   picture.decode().then(() => {
     if (isDisposed) return
     const old = environment

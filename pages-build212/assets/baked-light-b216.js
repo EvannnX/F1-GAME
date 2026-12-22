@@ -58,7 +58,7 @@ vec3 grain = vec3( 0.0 );
 }`
 
 const GRAIN_NORMAL = `
-normal = normalize( normal + mat3( viewMatrix ) * vec3( grain.x, 0.0, grain.y ) * 0.55 );`
+normal = normalize( normal + mat3( viewMatrix ) * vec3( grain.x, 0.0, grain.y ) * GRAIN_DEPTH );`
 
 // The ground reads the sharp picture. Everything else reads the boxes, a little in front of the face, so a wall does
 // not shade itself; it also keeps more light, because walls and undersides are lit by the ground.
@@ -133,7 +133,7 @@ const flipRows = (values, width, height) => {
   return flipped
 }
 
-function patch(material, uniforms, { isGround, isAsphalt }) {
+function patch(material, uniforms, { isGround, isAsphalt, grainDepth }) {
   const before = material.onBeforeCompile
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer)
@@ -141,7 +141,7 @@ function patch(material, uniforms, { isGround, isAsphalt }) {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBakePlace;')
       .replace('#include <project_vertex>', VERTEX)
-    const grain = isAsphalt ? [GRAIN, GRAIN_NORMAL] : ['', '']
+    const grain = isAsphalt ? [GRAIN, GRAIN_NORMAL.replace('GRAIN_DEPTH', grainDepth.toFixed(2))] : ['', '']
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${COMMON}`)
       .replace('#include <map_fragment>', `#include <map_fragment>${grain[0]}`)
@@ -155,7 +155,7 @@ function patch(material, uniforms, { isGround, isAsphalt }) {
 }
 
 /** Call before the first picture is drawn: the shade itself fades in when its two small files have arrived. */
-export function addBakedLight(T, track, trackId) {
+export function addBakedLight(T, track, trackId, { grainDepth = 0.55 } = {}) {
   const bake = BAKES[trackId]
   if (!bake) return
   const { ground, air } = { ground: new T.DataTexture(new Uint8Array([255]), 1, 1, RED), air: new T.Data3DTexture(new Uint8Array([255]), 1, 1, 1) }
@@ -187,6 +187,7 @@ export function addBakedLight(T, track, trackId) {
   materials.forEach((one) => patch(one, uniforms, {
     isGround: bake.groundMaterials.includes(one.name),
     isAsphalt: bake.asphaltMaterials.includes(one.name),
+    grainDepth,
   }))
 
   const url = (name) => new URL(name, import.meta.url).href

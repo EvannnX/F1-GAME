@@ -612,7 +612,7 @@
   var tracks = [
     {
       id: 'shanghai', name: '上海国际赛车场', short: '上海', location: '上海 · 中国', flag: '🇨🇳',
-      asset: 'assets/track-shanghai-b213.glb', assetByteLength: 3867940, color: '#e31b23', y: 61.6,
+      asset: 'assets/track-shanghai-b216.glb', assetByteLength: 3975308, color: '#e31b23', y: 61.6,
       landmark: 'assets/track-pictures/shanghai-b215.webp', landmarkAlt: '傍晚的上海国际赛车场发车直道',
       outline: 'M26.4 84.5L76.8 72.2L79.3 71.9L80.5 72.3L81.1 72.9L90.4 86.3L94.8 91.8L96.4 92.9L98.4 93.7L99.6 93.5L100 92.7L99.6 91.6L45.8 10L43.5 8.1L40 6.6L37 6.3L34.1 7.2L32.1 8.7L30.8 11.4L30.5 14.5L31.7 17.1L33.2 18.5L34.9 19L36.5 18.3L38.8 15.8L39.7 15.7L40.9 16.1L59.5 46.9L59.8 48.6L59.5 50.2L57.2 53.3L55.6 54.7L53.9 54.8L52.4 54L51.5 52.6L49.7 48.2L48.3 46.6L45.2 45.1L42.7 45L40.2 45.8L37.9 47.7L36.9 49.3L34.1 55.3L32.9 57.1L31.6 58.2L29.3 59.4L27.3 60.1L25.2 60.1L22.6 59.6L19.2 57.8L16.5 55.1L9.7 42.7L6.5 38.7L2.4 35.7L0.8 35.8L0.1 36.9L0.1 38.4L4 49.5L6.4 55L9.4 59.1L20.1 70.8L21.6 72.9L22.3 74.8L22.5 77.5L22 79.5L20.4 81.6L18.8 81.9L17.2 81.3L16.5 80.2L16.4 79.4L17.2 76.5L16.6 74.5L15.6 73.8L14.3 73.5L11.8 74L10.3 75.5L9.5 77.5L9.4 79.6L10.2 82.1L11.2 83.5L12.8 84.9L14.6 86L16.3 86.4L18.4 86.4L26.3 84.5Z',
       path: [[28,17],[44,9],[69,12],[82,26],[80,43],[64,48],[54,40],[47,29],[35,27],[25,38],[18,56],[23,76],[42,88],[63,84],[76,72],[69,61],[50,61],[35,68],[27,59],[31,47],[45,44],[57,53],[72,54],[87,48]]
@@ -966,7 +966,7 @@
   globalThis.__F1TI_TRACK_SELECTION_PENDING__ = !new URLSearchParams(location.search).has('trackTuner');
 
   function detailUrlFor(url) {
-    return url.replace(/-b213\.glb$/, '-detail-b213.glb');
+    return url.replace(/-(b\d+)\.glb$/, '-detail-$1.glb');
   }
 
   var bootedId = null;
