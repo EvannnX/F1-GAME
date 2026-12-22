@@ -2,14 +2,14 @@ import { addSunShadow, bakedSun, shadeCar } from "./sun-shadow-b216.js";
 import { EVENING, eveningSun, isEvening, lightEvening } from "./evening-b216.js";
 import { addBakedLight } from "./baked-light-b216.js";
 import { glazeBridges } from "./bridge-glass-b216.js";
-import { addGroundDetail } from "./ground-detail-b216.js";
+import { addGroundDetail } from "./ground-detail-b217.js";
 import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDecals, mendFaces } from "./scene-look-b216.js";
 import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b216.js";
 import { createWordmark } from "./wordmark-b215.js";
 import { createIntroFilm } from "./intro-film-b215.js";
 import { matchStyle } from "./driver-match-b214.js";
-import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b216.js";
-import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b216.js";
+import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b217.js";
+import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b217.js";
 import { createContactSolver, movePassOffset, planTraffic } from "./traffic-b214.js";
 import { createRideHeight, fitRideSurface, PROBE_LENGTH_M, PROBE_WIDTH_M } from "./ride-height-b214.js";
 import { CARS_2026, findWheelRigs, RIGGED, rivalCars, rollWheels } from "./cars-2026-b214.js";
@@ -20392,16 +20392,14 @@ function bg() {
 }
 
 
-const pg = "" + new URL("home-b215.mp4", import.meta.url).href;
+const pg = "" + new URL("home-b217.mp4", import.meta.url).href;
 
 
 function Fg(e) {
     const t = document.createElement("section");
     t.className = "f1s-home", t.setAttribute("aria-label", "Formula TI 主菜单");
     const a = document.createElement("video");
-    a.className = "f1s-home__background", a.poster = "" + new URL("home-poster-b215.webp", import.meta.url).href, globalThis.__F1TI_ASSETS__.whenIdle().then(() => {
-        o || (a.src = pg, a.play().catch(() => {}));
-    }), a.autoplay = !0, a.muted = !0, a.defaultMuted = !0, 
+    a.className = "f1s-home__background", a.poster = "" + new URL("home-poster-b215.webp", import.meta.url).href, a.src = pg, a.autoplay = !0, a.muted = !0, a.defaultMuted = !0, 
     a.loop = !0, a.playsInline = !0, a.preload = "auto", a.setAttribute("playsinline", ""), 
     a.setAttribute("webkit-playsinline", ""), a.setAttribute("aria-hidden", "true"), a.disablePictureInPicture = !0;
     const n = document.createElement("div");
@@ -20410,7 +20408,7 @@ function Fg(e) {
     i.className = "f1s-home__footer";
     const r = document.createElement("button");
     r.className = "f1s-primary f1s-home__start", r.type = "button", r.textContent = "开始游戏", i.append(createWordmark(), r), 
-    t.append(a, n, i), document.body.appendChild(t), document.body.classList.add("f1s-home-active");
+    t.append(a, n, i), document.body.appendChild(t), document.body.classList.add("f1s-home-active"), a.play().catch(() => {});
     let o = !1, s = !1;
     const c = window.matchMedia("(prefers-reduced-motion: reduce)").matches, l = () => {
         o || (o = !0, a.pause(), a.removeAttribute("src"), a.load(), document.body.classList.remove("f1s-home-active"), 
@@ -25116,7 +25114,7 @@ function txFixSpaVisualMaterials(e) {
         // which produces solid coloured bands and makes geometry behind them look
         // as if it is clipping. These materials are binary cutouts, not glass.
         // Keep actual painted road decals on the original transparent path.
-        const barcelonaCutoutMaterials = new Set([ "MOTOROLA_33", "MOTOROLA_38", "MOTOROLA_43", "MOTOROLA_44", "MOTOROLA_45", "MOTOROLA_47", "MOTOROLA_52", "MOTOROLA_63", "MOTOROLA_65", "MOTOROLA_66", "MOTOROLA_67", "MOTOROLA_94", "MOTOROLA_97" ]);
+        const barcelonaCutoutMaterials = new Set([ "MOTOROLA_33", "MOTOROLA_43", "MOTOROLA_44", "MOTOROLA_45", "MOTOROLA_47", "MOTOROLA_52", "MOTOROLA_65", "MOTOROLA_94", "MOTOROLA_97" ]);
         let fixedMaterials = 0, fixedMeshes = 0;
         const seenMaterials = new Set;
         e.traverse(e => {
