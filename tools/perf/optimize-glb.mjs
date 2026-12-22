@@ -418,11 +418,17 @@ const writeDetail = async () => {
 }
 
 const simplified = []
+// Parts nobody can see from outside, such as the steering wheel of an opponent.
+if (opts.drop) for (const mesh of root.listMeshes()) for (const primitive of mesh.listPrimitives()) {
+  if (new RegExp(opts.drop, 'i').test(primitive.getMaterial()?.getName() ?? '')) primitive.dispose()
+}
+
 if (opts.simplify !== 'off') {
   const matrices = new Map()
   for (const node of root.listNodes()) for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
     const indices = primitive.getIndices()
-    const isExact = IS_TRACK && EXACT.test(primitive.getMaterial()?.getName() ?? '')
+    const name = primitive.getMaterial()?.getName() ?? ''
+    const isExact = opts.exact ? new RegExp(opts.exact, 'i').test(name) : IS_TRACK && EXACT.test(name)
     if (!matrices.has(primitive) && indices && indices.getCount() / 3 >= MIN_TRIANGLES && !isExact) matrices.set(primitive, node.getWorldMatrix())
   }
   for (const part of simplifyToBudget([...matrices].map(([primitive, matrix]) => prepare(primitive, matrix)))) {

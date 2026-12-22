@@ -1,5 +1,5 @@
 // Pages before the race (how to play, race settings, loading) and the overlays during it.
-// Styles: screens-b213.css.
+// Styles: screens-b214.css.
 
 const asset = (name) => new URL(name, import.meta.url).href
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -78,6 +78,26 @@ const NOTES = [
   ['赛制', '单圈决胜，冲线后生成你的 F1 车手匹配。'],
 ]
 
+// The licence of these models asks for the author, the source, the licence and a note that they were changed.
+const CREDIT_LINKS = {
+  car: 'https://sketchfab.com/3d-models/2026-williams-fw48-4efa51e6d64a4192a83418f1b715c671',
+  author: 'https://sketchfab.com/Tyler_Dave',
+  licence: 'https://creativecommons.org/licenses/by/4.0/',
+}
+
+function creditLink(label, href) {
+  const link = element('a', '', label)
+  link.href = href
+  link.target = '_blank'
+  link.rel = 'noopener'
+  return link
+}
+
+const modelCredit = () => element('p', 'f1s-guide__credit', [
+  creditLink('Williams FW48', CREDIT_LINKS.car), ' 赛车模型：', creditLink('Dave Love', CREDIT_LINKS.author), '，',
+  creditLink('CC BY 4.0', CREDIT_LINKS.licence), '，有改动',
+])
+
 export function createGuide({ onContinue, onBack, isTouch }) {
   const root = element('section', 'f1s-screen f1s-guide')
   root.setAttribute('aria-label', '玩法指南')
@@ -112,7 +132,7 @@ export function createGuide({ onContinue, onBack, isTouch }) {
     }
   })
   root.append(photo, shade(), element('div', 'f1s-screen__heading', '玩法指南'),
-    element('div', 'f1s-guide__main', [top, notes]), element('div', 'f1s-screen__footer', [next]))
+    element('div', 'f1s-guide__main', [top, notes]), modelCredit(), element('div', 'f1s-screen__footer', [next]))
   if (onBack) root.append(backButton('返回主菜单', () => { destroy(); onBack() }))
   document.body.append(root)
   document.body.classList.add('f1s-guide-active')
@@ -126,7 +146,7 @@ const SETTINGS = [
   { id: 'inputMode', label: '操控', options: { keyboard: ['键盘', 'WASD / 方向键'], touch: ['按键', '触屏按键转向'], joystick: ['摇杆', '触屏摇杆转向'], gyro: ['体感', '倾斜设备转向'] } },
   { id: 'commentaryMode', label: '语音', options: { off: ['关闭', '仅保留音效与音乐'], commentary: ['解说', '实时赛事解说'], coach: ['工程师', '刹车点与走线提示'] } },
   { id: 'quality', label: '画面', options: { performance: ['性能', '帧率优先'], quality: ['画质', '光影效果优先'] } },
-  { id: 'cameraMode', label: '视角', options: { first: ['座舱', '车手第一视角'], third: ['追车', '车后跟随视角'] } },
+  { id: 'cameraMode', label: '视角', options: { first: ['座舱', '车手第一视角'], tvPod: ['车顶', '转播机位'], third: ['追车', '车后跟随视角'] } },
   { id: 'guide', label: '赛车线', options: { on: ['开启', '显示推荐行车线'], off: ['关闭', '隐藏推荐行车线'] } },
 ]
 
@@ -212,20 +232,73 @@ function loadingText(message, percent) {
   return percent < DOWNLOAD_END ? '正在加载赛道' : '正在准备比赛'
 }
 
+const EASE_RATE = 5 // how quickly the picture follows the real progress, per second
+const CREEP_PERCENT = 7 // keeps moving this far past the last report, so a busy moment does not look like a stop
+const CREEP_RATE = 0.35
+
+/** Track photo with the circuit being drawn, a dot at its end, while the race loads. */
 export function createLoadingScreen() {
   const text = element('p')
   const percentText = element('div', 'f1ti-track-loading__percent', '0%')
   const fill = element('i')
-  const { name = '上海国际赛车场' } = currentTrack()
-  const root = element('div', 'f1s-screen f1ti-track-loading', [trackPhoto(), shade(),
+  const { name = '上海国际赛车场', outline } = currentTrack()
+  const map = outline ? trackOutline(outline) : null
+  const line = map?.querySelector('path')
+  const dot = line ? document.createElementNS('http://www.w3.org/2000/svg', 'circle') : null
+  if (dot) {
+    const ghost = line.cloneNode()
+    ghost.setAttribute('class', 'is-ghost')
+    dot.setAttribute('r', '2.4')
+    line.setAttribute('pathLength', '1')
+    map.prepend(ghost)
+    map.append(dot)
+  }
+  const root = element('div', 'f1s-screen f1ti-track-loading', [trackPhoto(), shade(), ...(map ? [map] : []),
     element('div', 'f1ti-track-loading__text', [element('h1', '', name), text]), percentText,
     element('div', 'f1ti-track-loading__bar', [fill])])
+  let real = 0
+  let reach = 0
   let shown = 0
-  root.setLoadingState = (message, percent) => {
-    shown = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : shown))
-    text.textContent = loadingText(message, shown)
+  let isShown = false
+  let frame = 0
+  let last = 0
+  let length = 0
+
+  const draw = () => {
     percentText.textContent = `${Math.round(shown)}%`
     fill.style.transform = `scaleX(${shown / 100})`
+    if (!line) return
+    length ||= line.getTotalLength()
+    const part = shown / 100
+    line.style.strokeDashoffset = String(1 - part)
+    const { x, y } = line.getPointAtLength(length * part)
+    dot.setAttribute('cx', x.toFixed(2))
+    dot.setAttribute('cy', y.toFixed(2))
+  }
+  const step = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000)
+    last = now
+    reach += (Math.min(99, real + CREEP_PERCENT) - reach) * (1 - Math.exp(-CREEP_RATE * dt))
+    const goal = Math.max(shown, real, reach)
+    shown += (goal - shown) * (1 - Math.exp(-EASE_RATE * dt))
+    draw()
+    frame = isShown ? requestAnimationFrame(step) : 0
+  }
+  root.setLoadingState = (message, percent) => {
+    if (Number.isFinite(percent)) real = Math.max(0, Math.min(100, percent))
+    reach = Math.max(reach, real)
+    text.textContent = loadingText(message, real)
+  }
+  root.setShown = (value) => {
+    if (value === isShown) return
+    isShown = value
+    root.classList.toggle('is-shown', value)
+    if (!value) return
+    shown = 0
+    reach = real
+    last = performance.now()
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(step)
   }
   document.body.append(root)
   return root
@@ -269,6 +342,7 @@ export function createRaceHud({ formatTime }) {
   let root = null
   let speed = null
   let lap = null
+  let place = null
   const hide = () => {
     root?.remove()
     root = null
@@ -277,16 +351,19 @@ export function createRaceHud({ formatTime }) {
     hide()
     speed = element('b', '', '0')
     lap = element('span', '', formatTime(0))
+    place = element('span', '', '')
     root = element('div', 'f1s-hud', [
       element('div', 'f1s-hud__lap', [element('small', '', '当前圈'), lap]),
+      element('div', 'f1s-hud__place', [place]),
       element('div', 'f1s-hud__speed', [speed, element('span', '', 'km/h')])])
     document.body.append(root)
   }
   const write = (node, value) => { if (node.textContent !== value) node.textContent = value }
-  const update = ({ speedKmh, lapMs }) => {
+  const update = ({ speedKmh, lapMs, place: current, fieldSize }) => {
     if (!root) return
     write(speed, String(Math.round(speedKmh)))
     write(lap, formatTime(lapMs))
+    write(place, current ? `第 ${current} / ${fieldSize}` : '')
   }
   return { show, hide, update }
 }

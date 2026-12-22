@@ -4,8 +4,11 @@
 
 const UPPER_ARM = 0.3
 const FOREARM = 0.27
-const SHOULDER = { x: 0.16, y: 0.5, z: -0.16 }
+const SHOULDER = { x: 0.16, y: 0.54, z: -0.28 }
 const ELBOW_DIRECTION = { x: 0.12, y: -1, z: -0.1 }
+// How far the elbow swings about the line from shoulder to wrist at full lock, in radians: out and up
+// with the hand that rises, inwards with the one that sinks. Without it the wrist has to fold.
+const ELBOW_SWING = { rising: 2.18, sinking: -1.05 }
 const RINGS = 40
 const SIDES = 18
 // Points the arm runs through, in metres from its start inside the glove: start, just outside the
@@ -20,8 +23,17 @@ const FOREARM_POINT = 0.62
 const RADII = [[0, 0.029], [0.05, 0.0292], [0.1, 0.0335], [0.33, 0.0405], [0.5, 0.046], [1, 0.058]]
 const SMOOTH_UNTIL = 0.05 // no folds inside the cuff
 // The cockpit walls: how far out the middle of the arm may go, at the rim and below it.
-const WALL = { rim: 0.118, rimHeight: 0.57, low: 0.16, lowHeight: 0.46, give: 0.15 }
+// Above the rim the arm is free to swing out.
+const WALL = { rim: 0.118, rimHeight: 0.57, low: 0.16, lowHeight: 0.46, open: 0.24, openHeight: 0.72, give: 0.15 }
 const CREASES = { depth: 0.0028, count: 13 }
+
+const clamp01 = (value) => Math.min(1, Math.max(0, value))
+const smoothstep = (value) => value * value * (3 - 2 * value)
+
+// `rise` runs from -1 (hand at the bottom, full lock) to 1 (hand at the top).
+function elbowSwing(rise) {
+  return smoothstep(clamp01(Math.abs(rise))) * (rise > 0 ? ELBOW_SWING.rising : ELBOW_SWING.sinking)
+}
 
 function radiusAt(t) {
   const next = RADII.findIndex(([at]) => at >= t)
@@ -40,8 +52,9 @@ function creaseAt(t, angle) {
 }
 
 function keepInside(point, t) {
-  const below = Math.min(1, Math.max(0, (WALL.rimHeight - point.y) / (WALL.rimHeight - WALL.lowHeight)))
-  const limit = WALL.rim + (WALL.low - WALL.rim) * below
+  const below = clamp01((WALL.rimHeight - point.y) / (WALL.rimHeight - WALL.lowHeight))
+  const above = clamp01((point.y - WALL.rimHeight) / (WALL.openHeight - WALL.rimHeight))
+  const limit = WALL.rim + (WALL.low - WALL.rim) * below + (WALL.open - WALL.rim) * above
   const beyond = Math.abs(point.x) - limit
   if (beyond <= 0) return
   const ease = Math.min(1, Math.max(0, t - SMOOTH_UNTIL) / 0.1) // the cuff itself stays in the glove
@@ -99,37 +112,57 @@ function createSleeve(T, material, side, { radii, slopes, lengths }) {
   const v = () => new T.Vector3()
   const shoulder = new T.Vector3(side * SHOULDER.x, SHOULDER.y, SHOULDER.z)
   const pole = new T.Vector3(side * ELBOW_DIRECTION.x, ELBOW_DIRECTION.y, ELBOW_DIRECTION.z).normalize()
-  const wrist = v(), reach = v(), bend = v(), elbow = v(), start = v()
+  const wrist = v(), reach = v(), bend = v(), aslant = v(), elbow = v(), start = v()
   const point = v(), previous = v(), tangent = v(), across = v(), up = v(), out = v()
   const path = [start, v(), v(), v(), v(), shoulder]
+  const pathSlopes = path.map(v)
+  const gaps = new Float32Array(path.length - 1)
+  const gap = v()
 
-  const placeElbow = () => {
+  const placeElbow = (rise) => {
     reach.subVectors(wrist, shoulder)
     const distance = Math.min(reach.length(), (UPPER_ARM + FOREARM) * 0.995)
     reach.normalize()
     const along = (UPPER_ARM ** 2 - FOREARM ** 2 + distance ** 2) / (2 * distance)
     const aside = Math.sqrt(Math.max(0, UPPER_ARM ** 2 - along ** 2))
     bend.copy(pole).addScaledVector(reach, -pole.dot(reach)).normalize()
-    elbow.copy(shoulder).addScaledVector(reach, along).addScaledVector(bend, aside)
+    aslant.crossVectors(reach, bend)
+    const swing = side * elbowSwing(rise)
+    elbow.copy(shoulder).addScaledVector(reach, along)
+      .addScaledVector(bend, aside * Math.cos(swing))
+      .addScaledVector(aslant, aside * Math.sin(swing))
   }
-  // Catmull-Rom through glove, wrist, forearm, elbow and shoulder.
+  // Smooth curve through glove, wrist, forearm, elbow and shoulder. The slopes go by the real distances:
+  // the points at the cuff are close together, and even steps would make the sleeve double back there.
+  const measurePath = () => {
+    for (let i = 1; i < path.length; i++) gaps[i - 1] = Math.max(1e-4, gap.subVectors(path[i], path[i - 1]).length())
+    path.forEach((_, i) => {
+      const from = Math.max(0, i - 1), to = Math.min(path.length - 1, i + 1)
+      const span = (i > 0 ? gaps[i - 1] : 0) + (to > i ? gaps[i] : 0)
+      pathSlopes[i].subVectors(path[to], path[from]).multiplyScalar(1 / span)
+    })
+  }
   const samplePath = (t, target) => {
     const scaled = Math.min(t * (path.length - 1), path.length - 1 - 1e-6)
     const i = Math.floor(scaled)
     const f = scaled - i
-    const p0 = path[Math.max(0, i - 1)], p1 = path[i], p2 = path[i + 1], p3 = path[Math.min(path.length - 1, i + 2)]
-    const blend = (a, b, c, d) => 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f)
-    return target.set(blend(p0.x, p1.x, p2.x, p3.x), blend(p0.y, p1.y, p2.y, p3.y), blend(p0.z, p1.z, p2.z, p3.z))
+    const f2 = f * f, f3 = f2 * f
+    return target.set(0, 0, 0)
+      .addScaledVector(path[i], 2 * f3 - 3 * f2 + 1)
+      .addScaledVector(pathSlopes[i], (f3 - 2 * f2 + f) * gaps[i])
+      .addScaledVector(path[i + 1], 3 * f2 - 2 * f3)
+      .addScaledVector(pathSlopes[i + 1], (f3 - f2) * gaps[i])
   }
 
-  const update = (wristPosition, wristDirection, wristAcross) => {
+  const update = (wristPosition, wristDirection, wristAcross, rise) => {
     wrist.copy(wristPosition)
-    placeElbow()
+    placeElbow(rise)
     start.copy(wrist).addScaledVector(wristDirection, -CUFF_INSET)
     path[1].copy(wrist).addScaledVector(wristDirection, CUFF_CLEAR)
     path[2].copy(wrist).addScaledVector(wristDirection, CUFF_STRAIGHT)
     path[3].lerpVectors(wrist, elbow, FOREARM_POINT)
     path[4].copy(elbow)
+    measurePath()
     across.copy(wristAcross)
     samplePath(0, previous)
     tangent.copy(wristDirection)
@@ -169,13 +202,14 @@ export function createDriverArms(T, material) {
   return {
     meshes: [sleeves.left.mesh, sleeves.right.mesh],
     // Both matrices are the wrist nodes of the gloves in car space; their +Z runs along the forearm.
-    update(leftWrist, rightWrist) {
-      for (const [sleeve, matrix] of [[sleeves.left, leftWrist], [sleeves.right, rightWrist]]) {
+    // `lock` runs from -1 (full lock left) to 1 (right); to the right, the left hand rises.
+    update(leftWrist, rightWrist, lock) {
+      for (const [sleeve, matrix, rise] of [[sleeves.left, leftWrist, lock], [sleeves.right, rightWrist, -lock]]) {
         const e = matrix.elements
         position.set(e[12], e[13], e[14])
         direction.set(e[8], e[9], e[10]).normalize()
         across.set(e[0], e[1], e[2]).normalize()
-        sleeve.update(position, direction, across)
+        sleeve.update(position, direction, across, rise)
       }
     },
     dispose() {

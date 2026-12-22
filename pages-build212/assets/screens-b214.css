@@ -108,7 +108,7 @@
 .f1s-stats dd small { margin-left: 5px; color: var(--f1s-quiet); font-size: 14px; font-weight: 500; }
 
 /* ---------- home ---------- */
-.f1s-home { position: fixed; inset: 0; z-index: 500; overflow: hidden; background: #050607; font-family: var(--f1s-font); isolation: isolate; }
+.f1s-home { position: fixed; inset: 0; z-index: 500; overflow: hidden; background: #050607 url(home-poster-b213.webp) 50% 0 / cover; font-family: var(--f1s-font); isolation: isolate; }
 .f1s-home__background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .f1s-home__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(4, 5, 7, .72), rgba(4, 5, 7, 0) 36%); }
 .f1s-home__footer { position: absolute; inset: auto 0 clamp(30px, 6vh, 60px); display: flex; justify-content: center; }
@@ -159,6 +159,8 @@
 .f1s-guide__pad--brake, .f1s-guide__pad--gas { width: 12%; border-radius: 8px; }
 .f1s-guide__pad--brake { right: 21%; height: 38%; }
 .f1s-guide__pad--gas { right: 6%; height: 56%; }
+.f1s-guide__credit { position: absolute; z-index: 3; right: var(--f1s-edge); bottom: 7px; margin: 0; color: var(--f1s-quiet); font-size: 11px; line-height: 1.5; }
+.f1s-guide__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .f1s-guide--leaving { opacity: 0; transition: opacity .26s ease; pointer-events: none; }
 
 /* ---------- track ---------- */
@@ -216,21 +218,30 @@
 .f1s-race-menu__option.is-active { background: #f4f6fa; color: #101216; font-weight: 700; }
 
 /* ---------- loading ---------- */
-.f1ti-track-loading { z-index: 11900; pointer-events: none; }
+.f1ti-track-loading { z-index: 11900; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+.f1ti-track-loading.is-shown { opacity: 1; visibility: visible; transition: none; }
+.f1ti-track-loading.is-shown .f1s-screen__photo { animation: f1s-approach 14s cubic-bezier(.2, .4, .5, 1) both; }
+.f1ti-track-loading .f1s-outline { position: absolute; top: 14%; right: calc(var(--f1s-edge) + 1vw); width: min(27vw, 46vh); height: min(27vw, 46vh); }
+.f1ti-track-loading .f1s-outline path { stroke-dasharray: 1; }
+.f1ti-track-loading .f1s-outline .is-ghost { stroke: rgba(255, 255, 255, .22); stroke-dasharray: none; }
+.f1ti-track-loading .f1s-outline circle { fill: #ff2d24; stroke: #fff; stroke-width: .7; }
+@keyframes f1s-approach { from { transform: scale(1); } to { transform: scale(1.09); } }
 .f1ti-track-loading__text { position: absolute; left: var(--f1s-edge); bottom: calc(var(--f1s-base) + 40px); }
 .f1ti-track-loading__text h1 { font-size: clamp(30px, 4.2vw, 62px); font-weight: 800; line-height: 1.06; letter-spacing: -.02em; }
 .f1ti-track-loading__text p { margin-top: 14px; color: var(--f1s-quiet); font-size: 16px; font-weight: 500; line-height: 1.6; white-space: pre-line; }
 .f1ti-track-loading__percent { position: absolute; right: var(--f1s-edge); bottom: calc(var(--f1s-base) + 34px); font-size: clamp(30px, 3.4vw, 48px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .f1ti-track-loading__bar { position: absolute; right: var(--f1s-edge); bottom: var(--f1s-base); left: var(--f1s-edge); height: 3px; background: rgba(255, 255, 255, .2); }
-.f1ti-track-loading__bar i { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s ease-out; }
+.f1ti-track-loading__bar i { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
 
 /* ---------- intro film ---------- */
-.f1s-film { position: fixed; inset: 0; z-index: 12050; background: #000; }
+.f1s-film { position: fixed; inset: 0; z-index: 12050; background: #000; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.f1s-film.is-shown { opacity: 1; pointer-events: auto; }
 .f1s-film video { width: 100%; height: 100%; object-fit: cover; }
 .f1s-film .f1s-ghost { position: absolute; right: var(--f1s-edge); bottom: var(--f1s-base); min-height: 46px; padding: 0 24px; font-size: 15px; }
 
 /* ---------- race overlays ---------- */
 .f1s-hud { position: fixed; inset: 0; z-index: 50; color: #fff; font-family: var(--f1s-font); font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 1px 14px rgba(0, 0, 0, .55); }
+.f1s-hud__place { position: absolute; top: calc(max(28px, env(safe-area-inset-top)) + 66px); left: max(34px, env(safe-area-inset-left)); font-size: 18px; font-weight: 700; line-height: 1; }
 .f1s-hud__speed { position: absolute; right: max(34px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); display: flex; align-items: baseline; gap: 8px; }
 .f1s-hud__speed b { font-size: clamp(44px, 5.6vw, 82px); font-weight: 700; line-height: .86; letter-spacing: -.035em; }
 .f1s-hud__speed span { font-size: 16px; font-weight: 600; opacity: .85; }
@@ -336,6 +347,7 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
 
   .f1s-guide__main { top: 66px; width: calc(100vw - var(--f1s-edge) * 2); gap: 10px; }
   .f1s-guide h1 { font-size: 23px; }
+  .f1s-guide__credit { top: 14px; bottom: auto; }
   .f1s-guide__controls { margin-top: 12px; gap: 20px; }
   .f1s-guide__keys { --key: 48px; gap: 5px; }
   .f1s-guide__key { gap: 5px; font-size: 11px; }
@@ -365,11 +377,13 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
   .f1s-race-menu__options { flex-basis: 76%; padding: 3px; }
   .f1s-race-menu__option { min-height: 36px; padding: 0 4px; font-size: 13px; }
 
+  .f1ti-track-loading .f1s-outline { top: 40px; width: 150px; height: 150px; }
   .f1ti-track-loading__text p { margin-top: 8px; font-size: 14px; }
   .f1ti-track-loading__text, .f1ti-track-loading__percent { bottom: calc(var(--f1s-base) + 20px); }
 
   .f1s-hud__lap { top: 20px; font-size: 21px; }
   .f1s-hud__lap small { margin-bottom: 5px; font-size: 11px; }
+  .f1s-hud__place { top: 66px; font-size: 14px; }
   body.f1s-mobile-controls-visible .f1s-hud__speed { top: 74px; }
   .f1s-minimap { top: 70px; transform: scale(.6); }
   .f1s-lights { top: 12%; }

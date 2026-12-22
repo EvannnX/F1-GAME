@@ -1,13 +1,23 @@
+import { addBakedLight } from "./baked-light-b214.js";
+import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDecals } from "./scene-look-b214.js";
+import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b214.js";
+import { createIntroFilm } from "./intro-film-b214.js";
+import { matchStyle } from "./driver-match-b214.js";
+import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b214.js";
+import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b214.js";
+import { createContactSolver, movePassOffset, planTraffic } from "./traffic-b214.js";
+import { createRideHeight, fitRideSurface, PROBE_LENGTH_M, PROBE_WIDTH_M } from "./ride-height-b214.js";
+import { CARS_2026, findWheelRigs, RIGGED, rivalCars, rollWheels } from "./cars-2026-b214.js";
 import { createGarageStudio, groundCar } from "./garage-studio-b213.js";
 import { attachWheelParts } from "./wheel-parts-b213.js";
-import { attachCockpit } from './cockpit-b213.js';
-import { createDriverView } from './driver-view-b213.js';
+import { attachCockpit } from './cockpit-b214.js';
+import { createDriverView } from './driver-view-b214.js';
 import { createRearLights } from './rear-lights-b213.js';
 import { createCarTelemetry } from './car-telemetry-b213.js';
-import { createViewSwitcher } from "./view-switcher-b213.js";
+import { createViewSwitcher } from "./view-switcher-b214.js";
 import { GARAGE_CSS } from "./garage-style-b213.js";
-import { backButton, createGuide, createLoadingScreen, createRaceHud, createRaceMenu, createStartLights } from "./screens-b213.js";
-import { createDriverCard, createFinishOverlay, createRaceSummary } from "./result-screens-b213.js";
+import { backButton, createGuide, createLoadingScreen, createRaceHud, createRaceMenu, createStartLights } from "./screens-b214.js";
+import { createDriverCard, createFinishOverlay, createRaceSummary } from "./result-screens-b214.js";
 
 var e = Object.defineProperty, t = (t, a, n) => a in t ? e(t, a, {
     enumerable: !0,
@@ -14152,7 +14162,9 @@ const Yf = "f1s_", Jf = {
     unlocks: [],
     lastFaceImg: null,
     customLogo: null,
-    performanceMode: !0
+    get reducedPicture() {
+        return yu();
+    }
 };
 
 function Qf(e) {
@@ -14172,7 +14184,7 @@ function Kf(e, t) {
     }
 }
 
-const $f = () => Qf("bestLap"), eu = () => Qf("customLogo"), tu = e => Kf("customLogo", e), au = () => Qf("performanceMode"), nu = e => Kf("performanceMode", e);
+const currentTrackId = () => globalThis.__F1TI_TRACK_CONFIG__?.id ?? "shanghai", $f = () => readBestLap(currentTrackId()), eu = () => Qf("customLogo"), tu = e => Kf("customLogo", e), au = () => Qf("reducedPicture"), nu = e => Kf("reducedPicture", e);
 
 class iu extends sf {
     constructor(e) {
@@ -14411,7 +14423,8 @@ class hu {
         if (this.renderer = e, this._pixelRatio = e.getPixelRatio(), void 0 === t) {
             const a = e.getSize(new St);
             this._width = a.width, this._height = a.height, (t = new ta(this._width * this._pixelRatio, this._height * this._pixelRatio, {
-                type: re
+                type: re,
+                samples: 4
             })).texture.name = "EffectComposer.rt1";
         } else this._width = t.width, this._height = t.height;
         this.renderTarget1 = t, this.renderTarget2 = t.clone(), this.renderTarget2.texture.name = "EffectComposer.rt2", 
@@ -14816,6 +14829,9 @@ function Tu() {
 
 const SHADER_TIMEOUT_MS = 2e4;
 
+// How far around the car the sun throws shadows. Small, so that they are sharp.
+const SHADOW_REACH_M = 16;
+
 function Eu(e, t = {}) {
     let a = !0 === t.performanceMode;
     const n = yu(), i = new zs;
@@ -14920,8 +14936,8 @@ function Eu(e, t = {}) {
         g = new hu(o);
         const t = new bu(i, r);
         g.addPass(t), u || (F = new mu(new St(e.clientWidth, e.clientHeight), .22, .24, .88), 
-        g.addPass(F)), g.addPass(new du(wu)), _ = new du(Mu), _.uniforms.strength.value = x, 
-        _.enabled = x > .001, g.addPass(_), g.addPass(new Fu);
+        g.addPass(F)), _ = new du(Mu), _.uniforms.strength.value = x, 
+        _.enabled = x > .001, g.addPass(_), g.addPass(new Fu), g.addPass(new du(GRADE));
     }, w = () => {
         if (g || y) return;
         y = new hu(o), y.addPass(new bu(i, r)), v = new du(Mu), v.uniforms.strength.value = x, 
@@ -14940,9 +14956,9 @@ function Eu(e, t = {}) {
         S.shadow.mapSize.set(e, e), S.shadow.map && (S.shadow.map.dispose(), S.shadow.map = null), 
         o.shadowMap.needsUpdate = !0;
     };
-    T(), S.shadow.camera.near = 1, S.shadow.camera.far = 520, S.shadow.camera.left = -72, 
-    S.shadow.camera.right = 72, S.shadow.camera.top = 72, S.shadow.camera.bottom = -72, 
-    S.shadow.bias = -12e-5, S.shadow.normalBias = .012, i.add(S), i.add(S.target);
+    T(), S.shadow.camera.near = 1, S.shadow.camera.far = 520, S.shadow.camera.left = -SHADOW_REACH_M, 
+    S.shadow.camera.right = SHADOW_REACH_M, S.shadow.camera.top = SHADOW_REACH_M, S.shadow.camera.bottom = -SHADOW_REACH_M, 
+    S.shadow.bias = -3e-4, S.shadow.normalBias = .02, i.add(S), i.add(S.target);
     const E = new Af(10471423, 1.15);
     E.position.copy(ku), i.add(E);
     const D = new df(13166079, 4741432, 1.05);
@@ -14958,9 +14974,10 @@ function Eu(e, t = {}) {
     U.compileEquirectangularShader();
     const G = Tu();
     P = U.fromEquirectangular(G), i.environment = P.texture, G.dispose(), U.dispose(), 
-    (new cf).load(_u, e => {
+    (new cf).load(_u, picture => {
         try {
-            e.mapping = V, e.colorSpace = Qe, e.generateMipmaps = !1, e.minFilter = Q;
+            const e = new bl(groundedSky(picture.image, Au));
+            picture.dispose(), e.mapping = V, e.colorSpace = Qe, e.generateMipmaps = !1, e.minFilter = Q;
             const t = new rr(o), a = t.fromEquirectangular(e);
             P?.dispose(), I?.dispose(), P = a, I = e, i.background = "rain" === j?.precipitation ? new Tn(j.sky) : e, 
             i.environment = a.texture;
@@ -15058,10 +15075,11 @@ function Eu(e, t = {}) {
             F && (F.strength = t ? .12 : e.nightMode ? .26 : .22);
         },
         updateShadowFollow: e => {
-            const t = n ? 52 : a ? 44 : 36;
-            O.distanceToSquared(e) < t * t || (O.copy(e), S.target.position.copy(e), S.position.copy(e).add(Au), 
-            E.position.copy(e).add(ku), S.target.updateMatrixWorld(), S.shadow.camera.updateProjectionMatrix(), 
-            o.shadowMap.needsUpdate = !0);
+            // The shadow travels with the car. Moving it in whole texels keeps its edge still.
+            const step = 2 * SHADOW_REACH_M / S.shadow.mapSize.x * 4;
+            O.set(Math.round(e.x / step) * step, e.y, Math.round(e.z / step) * step), S.target.position.copy(O), 
+            S.position.copy(O).add(Au), E.position.copy(O).add(ku), S.target.updateMatrixWorld(), 
+            o.shadowMap.needsUpdate = !0;
         },
         resize: B,
         render: () => {
@@ -17769,7 +17787,7 @@ var ib = function() {
     };
 }();
 
-const rb = "" + new URL("car-ferrari-b213.glb", import.meta.url).href, ob = "" + new URL("car-mercedes-b213.glb", import.meta.url).href, sb = "" + new URL("car-redbull-b213.glb", import.meta.url).href, cb = "" + new URL("car-fom-b213.glb", import.meta.url).href, fb = [ {
+const rb = "" + new URL("car-ferrari-b213.glb", import.meta.url).href, cb = "" + new URL("car-fom-b213.glb", import.meta.url).href, fb = [ ...CARS_2026, {
     id: "audi",
     name: "自定义涂装",
     team: "Formula TI",
@@ -17779,36 +17797,6 @@ const rb = "" + new URL("car-ferrari-b213.glb", import.meta.url).href, ob = "" +
     teamId: "merc",
     accent: "#d41222",
     wheelStrategy: "fom-2026-material-v1"
-}, {
-    id: "redbull",
-    name: "Red Bull Racing",
-    team: "Oracle Red Bull Racing",
-    model: "RB19",
-    url: sb,
-    reverse: !1,
-    teamId: "redbull",
-    accent: "#3158ff",
-    wheelStrategy: "redbull-github-v1"
-}, {
-    id: "ferrari",
-    name: "Scuderia Ferrari",
-    team: "Scuderia Ferrari",
-    model: "F1-75",
-    url: rb,
-    reverse: !1,
-    teamId: "ferrari",
-    accent: "#e3202f",
-    wheelStrategy: "ferrari-f1-75-named-v1"
-}, {
-    id: "mercedes",
-    name: "Mercedes-AMG",
-    team: "Mercedes-AMG Petronas",
-    model: "W15",
-    url: ob,
-    reverse: !0,
-    teamId: "merc",
-    accent: "#00a99d",
-    wheelStrategy: "mercedes-w15-compressed-v1"
 }, {
     id: "creator",
     name: "自选配色",
@@ -17830,13 +17818,7 @@ const rb = "" + new URL("car-ferrari-b213.glb", import.meta.url).href, ob = "" +
     accent: "#57068c",
     wheelStrategy: "fom-2026-material-v1",
     livery: "fom-special"
-} ].sort((e, t) => {
-    const a = {
-        "creator-special": 0,
-        audi: 1
-    }, n = a[e.id] ?? 2, i = a[t.id] ?? 2;
-    return n - i;
-}), ub = "f1s_selected_player_car_v2", hb = "f1s-player-car-change", bb = "f1s-player-car-preview";
+} ], ub = "f1s_selected_player_car_v3", hb = "f1s-player-car-change", bb = "f1s-player-car-preview";
 
 function pb(e) {
     return fb.find(t => t.id === e) ?? fb[0];
@@ -17848,7 +17830,7 @@ function mb(e) {
 }
 
 function gb() {
-    const e = "creator-special";
+    const e = "ferrari";
     try {
         const t = localStorage.getItem(ub);
         return fb.some(e => e.id === t) ? t : e;
@@ -19122,6 +19104,7 @@ function nm(e) {
 }
 
 function im(e, t) {
+    if (RIGGED === mb(t)) return;
     let a = (new ca).setFromObject(e), n = a.getSize(new ra);
     const i = Math.max(n.x, n.z);
     if (i > 0) {
@@ -19268,11 +19251,12 @@ const WHEEL_PART_CLASSES = {
 
 function dm(e, t) {
     const rigs = buildWheelRigs(e, t);
-    return 4 === rigs.length && attachWheelParts(WHEEL_PART_CLASSES, t, rigs, Yp), rigs;
+    return 4 === rigs.length && RIGGED !== mb(e) && attachWheelParts(WHEEL_PART_CLASSES, t, rigs, Yp), rigs;
 }
 
 function buildWheelRigs(e, t) {
     const a = mb(e);
+    if (RIGGED === a) return findWheelRigs(COCKPIT_CLASSES, t);
     if ("redbull-github-v1" === a) return Kp(t);
     if ("saber-lion-named-v1" === a) {
         const e = [];
@@ -19321,7 +19305,8 @@ const COCKPIT_CLASSES = {
     MeshBasicMaterial: Cn,
     MeshStandardMaterial: Dd,
     CanvasTexture: bl,
-    DataTexture: gc
+    DataTexture: gc,
+    Data3DTexture: na
 };
 
 // At speed the driver turns the wheel less, in step with how much the car answers (see the physics update).
@@ -19424,14 +19409,16 @@ function um(e = {}) {
             const v = "fom-special" === p.livery || "fom-partner" === p.livery ? ep(_) : null;
             jp(_), _.traverse(e => {
                 const t = e;
-                t.isMesh && (t.castShadow = !0, t.receiveShadow = !1, Lp(t));
-            });
+                t.isMesh && (t.castShadow = !0, t.receiveShadow = !0, Lp(t));
+            }), finishCar(_), a.getObjectByName("car-contact-shadow") || a.add(createContactShadow(COCKPIT_CLASSES));
             const x = dm(e, _);
             if ("pending" !== p.wheelStrategy && 4 !== x.length) throw v?.dispose(), N(_), new Error(`${e} wheel profile produced ${x.length}/4 rigs; refusing an unsafe model swap`);
             if (L || b !== C) return v?.dispose(), void N(_);
             const nextCockpit = attachCockpit(COCKPIT_CLASSES, _, {
                 carId: p.id,
                 wheelStrategy: mb(e),
+                fit: p.cockpit,
+                suit: p.suit,
                 accent: "creator" === p.id ? Gb() : p.accent,
                 loadModel: loadCockpitModel,
                 islands: Yp
@@ -21061,7 +21048,7 @@ const GARAGE_MAX_METALNESS = .5, GARAGE_MIN_ROUGHNESS = .36, GARAGE_FOV = 38, GA
     PMREMGenerator: rr
 };
 
-const Qg = "f1s-garage-style", Kg = new Set([ "audi", "redbull", "ferrari", "mercedes", "creator", "creator-special", "creator-partner" ]);
+const Qg = "f1s-garage-style", Kg = new Set([ ...CARS_2026.map(e => e.id), "audi", "creator", "creator-special", "creator-partner" ]);
 
 function $g(e) {
     return fb.filter(e => Kg.has(e.id));
@@ -21075,10 +21062,11 @@ function eF() {
 }
 
 function tF(e, t) {
+    layDecals(e);
     let a = (new ca).setFromObject(e), n = a.getSize(new ra);
     const i = Math.max(n.x, n.z);
     i > 0 && e.scale.setScalar(7 / i), a = (new ca).setFromObject(e), n = a.getSize(new ra), 
-    n.x > 1.1 * n.z && (e.rotation.y = -Math.PI / 2), ("mercedes" === t.id ? !t.reverse : t.reverse) && (e.rotation.y += Math.PI), 
+    n.x > 1.1 * n.z && (e.rotation.y = -Math.PI / 2), t.reverse && (e.rotation.y += Math.PI), 
     a = (new ca).setFromObject(e);
     const r = a.getCenter(new ra);
     e.position.set(-r.x, -a.min.y, -r.z), e.userData.garageWheels = groundCar(GARAGE_CLASSES, e, a.getSize(new ra)), e.traverse(e => {
@@ -21830,9 +21818,9 @@ const xF = [ {
     detail: "全车",
     key: "2"
 }, {
-    id: "rearWing",
-    label: "尾翼视角",
-    detail: "低机位",
+    id: "tvPod",
+    label: "车顶视角",
+    detail: "转播机位",
     key: "3"
 }, {
     id: "sidepod",
@@ -21863,30 +21851,9 @@ function EF(e, t) {
 }
 
 function DF(e) {
-    let t = null, a = null, n = null;
-    const i = () => {
-        n?.();
-    };
-    return {
-        play: () => new Promise(r => {
-            i(), t = document.createElement("div"), t.className = "f1s-film", 
-            a = document.createElement("video"), a.preload = "auto", EF(a, !0), a.src = e;
-            const o = document.createElement("button");
-            o.type = "button", o.textContent = "跳过", o.className = "f1s-ghost", 
-            t.append(a, o), document.body.appendChild(t);
-            let s = !1;
-            const c = window.setTimeout(() => l(), 12e3), l = () => {
-                s || (s = !0, window.clearTimeout(c), n = null, a?.pause(), a?.removeEventListener("ended", l), 
-                a?.removeEventListener("error", l), o.removeEventListener("click", l), t?.remove(), 
-                t = null, a = null, r());
-            };
-            n = l, a.addEventListener("ended", l), a.addEventListener("error", l), o.addEventListener("click", l), 
-            a.autoplay = !1, a.defaultMuted = !1, a.muted = !1, a.play().catch(() => {
-                a && !s && (a.muted = !0, a.play().catch(l));
-            });
-        }),
-        hide: i
-    };
+    return createIntroFilm(e, e => {
+        EF(e, !0), e.autoplay = !1, e.muted = !1, e.defaultMuted = !1;
+    });
 }
 
 const RF = 180, CF = 130;
@@ -22509,21 +22476,9 @@ const qF = "f1s_last_personality", XF = () => {
 function JF(e, t = VF) {
     const a = BF.map(a => ({
         profile: a,
-        score: ZF(e, a, t)
+        score: matchStyle(e, a.typeCode) ?? ZF(e, a, t)
     })).sort((e, t) => t.score - e.score);
-    let n = a.slice(0, Math.min(6, a.length));
-    const i = XF();
-    if (i && n.length > 1 && n.some(e => e.profile.typeCode === i)) {
-        const e = n.filter(e => e.profile.typeCode !== i);
-        e.length > 0 && (n = e);
-    }
-    const r = n.map(e => Math.pow(Math.max(e.score, 1), 1)), o = r.reduce((e, t) => e + t, 0);
-    let s = Math.random() * o, c = 0;
-    for (let f = 0; f < n.length; f++) if (s -= r[f], s <= 0) {
-        c = f;
-        break;
-    }
-    const l = n[c];
+    const l = a[0];
     YF(l.profile.typeCode);
     const d = [ l, ...a.filter(e => e !== l) ];
     return {
@@ -25541,7 +25496,7 @@ function aA(e, t, a) {
 
 // The track GLB is a light version that can be raced at once. A second file holds the full geometry of the parts
 // that were cut down; both share the materials of the first.
-const TRACK_IMAGES = new Map, TRACK_PARTS = new Map, TRACK_CHUNKS = new Map, DETAIL_GRACE_MS = 400;
+const TRACK_IMAGES = new Map, TRACK_PARTS = new Map, TRACK_CHUNKS = new Map, DETAIL_GRACE_MS = 100;
 
 function trackDetailUrl(e) {
     return e.replace(/-b213\.glb$/, "-detail-b213.glb");
@@ -25878,7 +25833,7 @@ function cA(e, t = {}, a = 16, n = !1) {
             r.updateMatrixWorld(!0);
             r.traverse(e => {
                 if (!(e instanceof si)) return;
-                e.castShadow = !1, e.receiveShadow = Gx(e), e.frustumCulled = !0, e.visible = !Qx(e);
+                e.castShadow = !1, e.receiveShadow = !0, e.frustumCulled = !0, e.visible = !Qx(e);
                 const t = Array.isArray(e.material) ? e.material : [ e.material ];
                 for (const a of t) a.needsUpdate = !0;
             });
@@ -25982,6 +25937,9 @@ function mA(e) {
     }), t;
 }
 
+// Only what stands between the wheels and the top of the car stops it: not a low edge, not a bridge above.
+const OBSTACLE_MIN_TOP_M = .1, OBSTACLE_REACH_M = 3.2;
+
 function gA(e) {
     const t = mA(e.group), suzukaTrack = "suzuka" === globalThis.__F1TI_TRACK_CONFIG__?.id, barcelonaTrack = "barcelona" === globalThis.__F1TI_TRACK_CONFIG__?.id, marinaBayTrack = "marina-bay" === globalThis.__F1TI_TRACK_CONFIG__?.id, redBullRingTrack = "red-bull-ring" === globalThis.__F1TI_TRACK_CONFIG__?.id, a = .55, n = new Map, i = new Map, r = new Map;
     let o = 0;
@@ -26061,7 +26019,7 @@ function gA(e) {
     console.info(`[F1S] obstacle collider: ${t.length} meshes, ${o} segments`);
     const _ = (e, t = {}) => {
         if (0 === n.size && 0 === r.size) return null;
-        const a = (t.radius ?? 1.1) + .2, i = a * a, o = Math.floor((e.x - a) / 4), s = Math.floor((e.x + a) / 4), c = Math.floor((e.z - a) / 4), l = Math.floor((e.z + a) / 4), d = e.y - .8, f = e.y + 3.2;
+        const a = (t.radius ?? 1.1) + .2, i = a * a, o = Math.floor((e.x - a) / 4), s = Math.floor((e.x + a) / 4), c = Math.floor((e.z - a) / 4), l = Math.floor((e.z + a) / 4), d = e.y + OBSTACLE_MIN_TOP_M, f = e.y + OBSTACLE_REACH_M * trackCarScale();
         let u = null;
         const h = new Set, b = new ra;
         for (let p = o; p <= s; p++) for (let a = c; a <= l; a++) {
@@ -28081,22 +28039,6 @@ class vw {
     }
 }
 
-const kw = {
-    Veteran: {
-        url: "" + new URL("car-mercedes-race-b213.glb", import.meta.url).href,
-        reverse: !0
-    },
-    Aggressor: {
-        url: "" + new URL("car-fom-race-b213.glb", import.meta.url).href
-    },
-    Rookie: {
-        url: "" + new URL("car-ferrari-race-b213.glb", import.meta.url).href
-    },
-    RedBull: {
-        url: "" + new URL("car-redbull-race-b213.glb", import.meta.url).href
-    }
-};
-
 let ww = null;
 
 function Mw(e) {
@@ -28175,7 +28117,7 @@ function txTireContactHeight(e) {
 const Ew = new Map;
 
 function Dw(e, t = {}) {
-    const {url: a, reverse: n} = e, i = `${a}|len=${t.targetLengthM ?? ""}|h=${t.targetHeightM ?? ""}`;
+    const {url: a, reverse: n, isRigged} = e, i = `${a}|len=${t.targetLengthM ?? ""}|h=${t.targetHeightM ?? ""}`;
     let r = Ew.get(i);
     return r || (r = (async () => {
         const e = new oh;
@@ -28190,8 +28132,8 @@ function Dw(e, t = {}) {
         })).scene;
         if (r.traverse(e => {
             const t = e;
-            t.isMesh && (t.castShadow = !1, t.receiveShadow = !1, t.frustumCulled = !0);
-        }), Tw(r, t), n) {
+            t.isMesh && (t.castShadow = !0, t.receiveShadow = !1, t.frustumCulled = !0);
+        }), finishCar(r), isRigged ? r.scale.setScalar((t.targetLengthM ?? 5) / 5) : Tw(r, t), n) {
             const e = new Es;
             e.rotation.y = Math.PI, e.add(r);
             const t = (new ca).setFromObject(e), a = t.getCenter(new ra);
@@ -28215,23 +28157,23 @@ function Rw(e, t = {}, compile = async () => {}) {
         depthWrite: !1,
         toneMapped: !1
     });
+    const rivals = rivalCars(gb(), e.length);
     for (const s of e) {
         const e = Mw(s.profile.color);
         e.group.name = `opponent-${s.profile.name}`, e.group.visible = !1, n.push(e), a.add(e.group);
-        const c = kw[s.profile.name];
+        const c = rivals[n.length - 1];
         if (c) {
-            const a = Dw(c, t).then(async t => {
+            const a = Dw({ url: c.rivalUrl, isRigged: !0 }, t).then(async t => {
                 await compile(t);
                 if (!e.placeholderActive) return;
                 Sw(e);
                 const a = t.clone(!0);
                 e.telemetry = createCarTelemetry(), e.rearLights = createRearLights(COCKPIT_CLASSES, a, {
                     carId: s.profile.name
-                }), e.wheelContactY = txTireContactHeight(a),
+                }), e.rigs = findWheelRigs(COCKPIT_CLASSES, a), e.wheelContactY = 0,
                 e.group.add(a);
-                const n = new si(r, o);
-                n.name = "opponent-contact-shadow", n.rotation.x = -Math.PI / 2, n.position.y = .025, 
-                n.scale.set(1.05, 2.35, 1), n.renderOrder = 1, e.group.add(n), e.placeholderActive = !1, 
+                const n = createContactShadow(COCKPIT_CLASSES);
+                n.name = "opponent-contact-shadow", e.group.add(n), e.placeholderActive = !1, 
                 e.group.visible = !0;
             }).catch(() => {
                 // Race against the simple stand-in car rather than an invisible one.
@@ -28246,7 +28188,8 @@ function Rw(e, t = {}, compile = async () => {}) {
         // `dt` is 0 while the race stands still. Brake lights do not exist in F1: the red light flashes while energy is recovered.
         updateRearLights: (nowMs, dt, states) => {
             for (let i = 0; i < n.length && i < states.length; i++) {
-                const {telemetry: t, rearLights: a} = n[i];
+                const {telemetry: t, rearLights: a, rigs} = n[i];
+                rigs && rollWheels(rigs, states[i].speed * dt);
                 if (!a) continue;
                 opponentInput.speedKmh = 3.6 * states[i].speed, a.update(nowMs, t.update(dt, opponentInput).isHarvesting && dt > 0);
             }
@@ -28255,7 +28198,7 @@ function Rw(e, t = {}, compile = async () => {}) {
         showStandIns: () => n.forEach(e => e.isStandIn = !0),
         update: (e, a) => {
             for (let i = 0; i < n.length && i < e.length; i++) {
-                const a = e[i].normal ?? new ra(0, 1, 0), trackId = globalThis.__F1TI_TRACK_CONFIG__?.id, tireGroundTrack = [ "yas-marina", "marina-bay" ].includes(trackId), useTireContact = tireGroundTrack && ("RedBull" === e[i].profile.name || "Rookie" === e[i].profile.name), tireContact = Number(n[i].wheelContactY), scaledTireContact = Number.isFinite(tireContact) ? tireContact * n[i].group.scale.y : 0, r = "marina-bay" === trackId ? .03 : useTireContact ? scaledTireContact : (t.groundSinkM ?? 0) + ("RedBull" === e[i].profile.name ? .1 : "Rookie" === e[i].profile.name ? .08 : 0), contactShadow = n[i].group.getObjectByName("opponent-contact-shadow");
+                const a = e[i].normal ?? new ra(0, 1, 0), trackId = globalThis.__F1TI_TRACK_CONFIG__?.id, r = "marina-bay" === trackId ? .03 : t.groundSinkM ?? 0, contactShadow = n[i].group.getObjectByName("opponent-contact-shadow");
                 if (contactShadow && "marina-bay" === trackId && (contactShadow.position.y = .025), xS(n[i].group, e[i].pos, e[i].heading, a), n[i].group.position.addScaledVector(a, -r), 
                 n[i].group.visible = !n[i].placeholderActive || !!n[i].isStandIn, n[i].placeholderActive) {
                     const t = .35 * e[i].speed;
@@ -28770,13 +28713,13 @@ function Qw(e, t, a) {
         normal: new ra
     };
     let c = 0, l = !1;
+    const ride = createRideHeight();
     const d = (e, t = 0, a = !1) => {
         const i = e.point.y + .09;
-        if (a || t <= 0) n.pos.y = i, n.normal.copy(e.normal).normalize(); else {
-            const a = n.pos.y + pm(i - n.pos.y, -.065, .065), r = (a > n.pos.y ? 6.5 : 5.5) + .035 * n.speed, o = 1 - Math.exp(-r * t), s = 1 - Math.exp(-(4.5 + .025 * n.speed) * t);
-            n.pos.y += (a - n.pos.y) * o, n.pos.y = pm(n.pos.y, i - .02, i + .05);
-            const c = n.normal.angleTo(e.normal), l = c > Yw ? 1 - Yw / c : 0;
-            n.normal.lerp(e.normal, Math.max(s, l)).normalize();
+        if (a || t <= 0) ride.reset(i), n.pos.y = i, n.normal.copy(e.normal).normalize(); else {
+            n.normal.lerp(e.normal, 1 - Math.exp(-(4.5 + .025 * n.speed) * t)).normalize();
+            const a = -(n.normal.x * Math.sin(n.heading) + n.normal.z * Math.cos(n.heading)) / Math.max(.3, n.normal.y);
+            n.pos.y = ride.update(i, a * n.speed * driveScale, t);
         }
         n.onRoad = e.isRoad;
     }, f = t => {
@@ -28788,24 +28731,25 @@ function Qw(e, t, a) {
             r.copy(t).multiplyScalar(a);
             const o = e.sampleGroundAt(n.pos.x + r.x, n.pos.z + r.z, n.pos.y - .09);
             return !o || o.normal.y < .55 ? null : (i.push(o), o);
-        }, l = c(s, 4.2), d = c(s, -4.2), f = c(o, 1.8), u = c(o, -1.8), h = i.map(e => e.point.y).sort((e, t) => e - t), b = h[Math.floor(h.length / 2)], p = i.filter(e => Math.abs(e.point.y - b) <= (redBullRingStableSurface ? 1.6 : .16));
-        0 === p.length && p.push(a);
-        const m = new ra(n.pos.x, 0, n.pos.z), g = new ra;
-        for (const e of p) m.y += e.point.y, g.add(e.normal);
-        m.y /= p.length, m.y = Math.max(m.y, Math.min(a.point.y, b + .14));
-        const F = new Set(p), _ = s.clone(), y = o.clone().negate();
-        let v = !1;
-        if (l && d && F.has(l) && F.has(d) && (_.y = (l.point.y - d.point.y) / (redBullRingStableSurface ? 8.4 : 2.7), v = !0), 
-        f && u && F.has(f) && F.has(u) && (y.y = (u.point.y - f.point.y) / (redBullRingStableSurface ? 3.6 : 1.36), v = !0), 
-        v) {
-            const e = _.cross(y).normalize();
-            e.y < 0 && e.negate(), g.normalize().lerp(e, redBullRingStableSurface ? 1 : .72).normalize();
-        } else g.normalize();
+        }, front = c(s, PROBE_LENGTH_M), rear = c(s, -PROBE_LENGTH_M), left = c(o, PROBE_WIDTH_M), right = c(o, -PROBE_WIDTH_M);
+        const surface = fitRideSurface({
+            center: a.point.y,
+            front: front?.point.y,
+            rear: rear?.point.y,
+            left: left?.point.y,
+            right: right?.point.y
+        });
+        const forward = s.clone(), side = o.clone().negate(), normal = a.normal.clone();
+        if (null !== surface.pitchSlope || null !== surface.rollSlope) {
+            forward.y = surface.pitchSlope ?? -(normal.x * s.x + normal.z * s.z) / Math.max(.3, normal.y), 
+            side.y = surface.rollSlope ?? (normal.x * o.x + normal.z * o.z) / Math.max(.3, normal.y), 
+            normal.crossVectors(forward, side).normalize(), normal.y < 0 && normal.negate();
+        }
         return {
-            point: m,
-            normal: g,
+            point: new ra(n.pos.x, surface.height, n.pos.z),
+            normal: normal,
             isRoad: a.isRoad,
-            isRunoff: p.some(e => !0 === e.isRunoff)
+            isRunoff: i.some(e => !0 === e.isRunoff)
         };
     }, u = e => {
         n.pos.copy(e.pos), n.heading = e.heading, n.speed = 0, n.topSpeed = 0, n.normal.copy(e.normal ?? new ra(0, 1, 0)).normalize(), 
@@ -29691,38 +29635,10 @@ function MM() {
 
 Kd.enabled = !0;
 
-const SM = new ra(-140, 0, -52.8), TM = .18, EM = e => "lion-race" === e ? .8 : "lion-finish" === e ? .86 : .55, DM = {
-    backDistance: 4.5,
-    upDistance: 1.4,
-    lookAhead: 13,
-    lookUp: -.75,
-    fov: 35
-}, RM = {
-    chaseFar: {
-        backDistance: 8.2,
-        upDistance: 2.55,
-        lookAhead: 16,
-        lookUp: -.15,
-        fov: 43
-    },
-    rearWing: {
-        backDistance: 1.75,
-        upDistance: 1.02,
-        lookAhead: 15,
-        lookUp: -.58,
-        fov: 53
-    },
-    sidepod: {
-        backDistance: 1.58,
-        upDistance: .66,
-        lookAhead: 16.5,
-        lookUp: -.2,
-        fov: 42
-    }
-}, CM = {
+const SM = new ra(-140, 0, -52.8), TM = .18, EM = e => "lion-race" === e ? .8 : "lion-finish" === e ? .86 : .55, DM = CAMERA_VIEWS.chase, RM = CAMERA_VIEWS, CM = {
     chase: "近距追尾",
     chaseFar: "远距追尾",
-    rearWing: "尾翼视角",
+    tvPod: "车顶视角",
     sidepod: "车侧视角",
     cockpit: "座舱视角"
 }, PM = new Proxy([ $w[77], ...$w.slice(0, 77).reverse(), ...$w.slice(78).reverse() ], {
@@ -29820,7 +29736,7 @@ function preloadImage(e) {
 
 function preloadRaceAssets() {
     const e = globalThis.__F1TI_ASSETS__, t = pb(gb()), a = globalThis.__F1TI_TRACK_CONFIG__?.url || gx;
-    e.load(t.url).catch(() => {}), preloadImage(_u), e.preload(Object.values(kw).map(e => e.url)), e.preloadTrack(a, trackDetailUrl(a));
+    e.load(t.url).catch(() => {}), preloadImage(_u), e.preload(rivalCars(gb(), YM.length - 1).map(e => e.rivalUrl)), e.preloadTrack(a, trackDetailUrl(a));
 }
 
 function aS() {
@@ -30129,6 +30045,7 @@ function _S(e) {
             segmentOffsetM: segmentOffsetM,
             laneOffsetM: trackAlignedAiRoute ? 0 : Mt.clamp(o, -4.2, 4.2),
             speedFactor: [ 1.08, 1.04, 1, 1.06 ][a % 4],
+            passOffsetM: 0,
             launchDelayS: isYasMarina ? .28 * a : .08 * a,
             elapsedS: 0,
             mergeProgress: trackAlignedAiRoute ? 0 : 1,
@@ -30140,15 +30057,25 @@ function _S(e) {
     });
 }
 
-function yS(e, t, a, trackGround = null) {
-    const n = PM.length;
+function yS(e, t, a, trackGround = null, playerState = null) {
+    const n = PM.length, carSize = trackCarScale(), roadUsers = playerState ? [ ...e, playerState ] : e;
     for (let i = 0; i < e.length; i++) {
         const r = e[i], o = t[i];
         if (!o) continue;
         if (o.elapsedS += a, o.elapsedS < o.launchDelayS) continue;
         let s = PM[o.routeIndex];
         const c = Number.isFinite(s[9]) ? s[9] : 58, alignedTrackAi = "shanghai" !== globalThis.__F1TI_TRACK_CONFIG__?.id, l = Mt.clamp(c * o.speedFactor, alignedTrackAi ? 30 : 50, alignedTrackAi ? 70 : 78), d = l > r.speed ? 18 : 32;
-        r.speed += Mt.clamp(l - r.speed, -d * a, d * a);
+        const traffic = planTraffic(r, roadUsers, {
+            size: carSize,
+            laneOffset: o.laneOffsetM / carSize,
+            passOffset: o.passOffsetM
+        }), wantedSpeed = Math.min(l, traffic.speedCap);
+        r.speed += Mt.clamp(wantedSpeed - r.speed, -(wantedSpeed < l ? 60 : d) * a, d * a);
+        if (alignedTrackAi && o.mergeProgress < 1 && wantedSpeed < CREEP_ON_GRID_MPS) {
+            o.elapsedS -= a;
+            continue;
+        }
+        o.passOffsetM = movePassOffset(o.passOffsetM, traffic.passGoal, r.speed, a);
         if (alignedTrackAi && o.mergeProgress < 1) {
             o.mergeProgress = Mt.clamp((o.elapsedS - o.launchDelayS) / o.mergeDurationS, 0, 1);
             const e = o.mergeProgress, t = 1 - e, n = PM[(o.routeIndex + 1) % PM.length], i = n[0] - s[0], c = n[2] - s[2], l = Math.max(.001, Math.hypot(i, c)), d = Math.sin(o.mergeStartHeading), f = Math.cos(o.mergeStartHeading), u = Math.max(1.2, Math.min(7, .55 * Math.hypot(o.mergeTarget.x - o.mergeStartPos.x, o.mergeTarget.z - o.mergeStartPos.z) + 1)), h = o.mergeStartPos.x + d * u, b = o.mergeStartPos.z + f * u, p = o.mergeTarget.x - i / l * u, m = o.mergeTarget.z - c / l * u, g = t * t * t * o.mergeStartPos.x + 3 * t * t * e * h + 3 * t * e * e * p + e * e * e * o.mergeTarget.x, F = t * t * t * o.mergeStartPos.z + 3 * t * t * e * b + 3 * t * e * e * m + e * e * e * o.mergeTarget.z, y = 3 * t * t * (h - o.mergeStartPos.x) + 6 * t * e * (p - h) + 3 * e * e * (o.mergeTarget.x - p), v = 3 * t * t * (b - o.mergeStartPos.z) + 6 * t * e * (m - b) + 3 * e * e * (o.mergeTarget.z - m);
@@ -30169,10 +30096,10 @@ function yS(e, t, a, trackGround = null) {
             }
             f -= a, o.routeIndex = e, o.segmentOffsetM = 0, s = t, 0 === o.routeIndex && r.lap++;
         }
-        const u = PM[(o.routeIndex + 1) % n], h = u[0] - s[0], b = u[2] - s[2], p = Math.max(.01, Math.hypot(h, u[1] - s[1], b)), m = Math.max(.01, Math.hypot(h, b)), g = Mt.clamp(o.segmentOffsetM / p, 0, 1), centerX = Mt.lerp(s[0], u[0], g), centerY = Mt.lerp(s[1], u[1], g), centerZ = Mt.lerp(s[2], u[2], g), F = alignedTrackAi ? 0 : o.laneOffsetM + .22 * Math.sin(.55 * o.elapsedS + 1.7 * i);
+        const u = PM[(o.routeIndex + 1) % n], h = u[0] - s[0], b = u[2] - s[2], p = Math.max(.01, Math.hypot(h, u[1] - s[1], b)), m = Math.max(.01, Math.hypot(h, b)), g = Mt.clamp(o.segmentOffsetM / p, 0, 1), centerX = Mt.lerp(s[0], u[0], g), centerY = Mt.lerp(s[1], u[1], g), centerZ = Mt.lerp(s[2], u[2], g), F = o.passOffsetM * carSize + (alignedTrackAi ? 0 : o.laneOffsetM + .22 * Math.sin(.55 * o.elapsedS + 1.7 * i));
         let targetX = centerX - b / m * F, targetZ = centerZ + h / m * F, targetY = centerY + .09;
         if (alignedTrackAi && trackGround) {
-            const groundHit = trackGround.sampleGroundAt(centerX, centerZ, centerY);
+            const groundHit = trackGround.sampleGroundAt(targetX, targetZ, centerY);
             groundHit?.isRoad && (targetY = groundHit.point.y + .09, r.normal.copy(groundHit.normal).normalize());
         }
         alignedTrackAi || r.normal.set(0, 1, 0);
@@ -30184,34 +30111,32 @@ function yS(e, t, a, trackGround = null) {
     }
 }
 
-let txPlayerOpponentImpactCooldown = 0;
+const CREEP_ON_GRID_MPS = 6;
 
-function txResolvePlayerOpponentCollision(playerState, opponents, deltaSeconds) {
-    if ("marina-bay" !== globalThis.__F1TI_TRACK_CONFIG__?.id || !playerState || !Array.isArray(opponents)) return !1;
-    txPlayerOpponentImpactCooldown = Math.max(0, txPlayerOpponentImpactCooldown - deltaSeconds);
-    const forwardX = Math.sin(playerState.heading), forwardZ = Math.cos(playerState.heading), rightX = -forwardZ, rightZ = forwardX;
-    // Combined extents for two touching 0.4-scale cars. A directional box
-    // avoids the invisible side contacts caused by an oversized round body.
-    const combinedHalfLength = 1.72, combinedHalfWidth = .76, maxVerticalGap = 1.05;
-    let newImpact = !1;
-    for (const opponent of opponents) {
-        if (!opponent?.pos || Math.abs(playerState.pos.y - opponent.pos.y) > maxVerticalGap) continue;
-        const relativeX = opponent.pos.x - playerState.pos.x, relativeZ = opponent.pos.z - playerState.pos.z, longitudinal = relativeX * forwardX + relativeZ * forwardZ, lateral = relativeX * rightX + relativeZ * rightZ, overlapLong = combinedHalfLength - Math.abs(longitudinal), overlapSide = combinedHalfWidth - Math.abs(lateral);
-        if (overlapLong <= 0 || overlapSide <= 0) continue;
-        const resolveLongitudinal = overlapLong / combinedHalfLength < overlapSide / combinedHalfWidth;
-        if (resolveLongitudinal) {
-            const direction = 0 === longitudinal ? -1 : -Math.sign(longitudinal);
-            playerState.pos.x += forwardX * direction * (overlapLong + .025), playerState.pos.z += forwardZ * direction * (overlapLong + .025);
-            const hitFrontCar = longitudinal > 0;
-            playerState.speed *= hitFrontCar ? .46 : .68, opponent.speed *= hitFrontCar ? .82 : .9;
-        } else {
-            const direction = 0 === lateral ? -1 : -Math.sign(lateral);
-            playerState.pos.x += rightX * direction * (overlapSide + .025), playerState.pos.z += rightZ * direction * (overlapSide + .025), 
-            playerState.heading += .055 * direction, playerState.speed *= .72, opponent.speed *= .9;
-        }
-        if (txPlayerOpponentImpactCooldown <= 0) newImpact = !0, txPlayerOpponentImpactCooldown = .32;
-    }
-    return newImpact;
+const trackCarScale = () => Number(globalThis.__F1TI_TRACK_CONFIG__?.carScale?.x) || 1;
+
+// Used when the drawn line of a track is missing: the route the computer drivers follow.
+function lineFromRoute() {
+    const points = Array.from({
+        length: PM.length
+    }, (e, t) => {
+        const a = PM[t];
+        return [ a[0], a[2], a[1], a[1], a[1] ];
+    }), scale = txYasDriveScale();
+    return {
+        points: points,
+        scale: scale,
+        speeds: targetSpeeds(points, scale)
+    };
+}
+
+function showRacingLine(guide, line) {
+    const ribbon = createRacingLine(COCKPIT_CLASSES, line);
+    guide.group.children.forEach(e => e.visible = !1), guide.group.add(ribbon.mesh);
+    return {
+        ...guide,
+        update: ribbon.update
+    };
 }
 
 function vS(e, t) {
@@ -30261,23 +30186,27 @@ function xS(e, t, a, n) {
     e.position.copy(t).addScaledVector(n, -.06), e.quaternion.setFromRotationMatrix(s);
 }
 
+// On the smallest tracks the walls stand too close for the camera to dodge them.
+const COMPACT_SCALE = .5;
+
 function AS(e, t, a, n, i, r, o = 0, s, c = .65, l = 0, d = 0) {
-    const trackId = globalThis.__F1TI_TRACK_CONFIG__?.id, compactTrackCamera = "yas-marina" === trackId || "marina-bay" === trackId, compactCameraScale = compactTrackCamera ? .4 / .7 : 1, scaledNear = c * Math.min(1, compactCameraScale);
+    // Every distance follows the size of the car, which differs per track, so a view looks the same everywhere.
+    const cameraScale = i.carScale ?? 1, scaledNear = c * cameraScale;
     e.near !== scaledNear && (e.near = scaledNear);
     const f = n.clone().normalize(), u = new ra(Math.sin(a), 0, Math.cos(a));
     u.addScaledVector(f, -u.dot(f)), u.lengthSq() < 1e-5 && u.set(Math.sin(a), 0, Math.cos(a)), 
     u.normalize();
-    const h = (new ra).crossVectors(f, u).normalize(), b = u.clone().negate(), p = "lion" === r, m = (i.backDistance + (p ? 1 : 0)) * compactCameraScale, g = (i.upDistance + (p ? 1.85 : 0)) * compactCameraScale, F = i.lookUp + (p ? 1.1 : 0), _ = (p ? Math.max(50, i.fov) : i.fov) + (p ? 11 * o : 0), y = t.clone().addScaledVector(b, m).addScaledVector(f, g).addScaledVector(h, l * compactCameraScale), v = t.clone().addScaledVector(f, .9), x = y.clone().sub(v), A = x.length(), k = !compactTrackCamera && s && A > 1e-5 ? s.sampleObstacleBetween(v, y, {
-        radius: .32,
+    const h = (new ra).crossVectors(f, u).normalize(), b = u.clone().negate(), p = "lion" === r, m = (i.backDistance + (p ? 1 : 0)) * cameraScale, g = (i.upDistance + (p ? 1.85 : 0)) * cameraScale, F = (i.lookUp + (p ? 1.1 : 0)) * cameraScale, _ = (p ? Math.max(50, i.fov) : i.fov) + (p ? 11 * o : 0), y = t.clone().addScaledVector(b, m).addScaledVector(f, g).addScaledVector(h, l * cameraScale), v = t.clone().addScaledVector(f, .9 * cameraScale), x = y.clone().sub(v), A = x.length(), k = cameraScale > COMPACT_SCALE && s && A > 1e-5 ? s.sampleObstacleBetween(v, y, {
+        radius: .32 * cameraScale,
         side: u
     }) : null;
     if (k && A > 1e-5) {
         x.multiplyScalar(1 / A);
         const t = Mt.clamp(k.point.clone().sub(v).dot(x), 0, A);
-        e.position.copy(v).addScaledVector(x, Math.max(.45, t - .48));
+        e.position.copy(v).addScaledVector(x, Math.max(.45 * cameraScale, t - .48 * cameraScale));
     } else e.position.copy(y);
     e.up.copy(f);
-    const w = t.clone().addScaledVector(u, i.lookAhead).addScaledVector(f, F).addScaledVector(h, d);
+    const w = t.clone().addScaledVector(u, i.lookAhead * cameraScale).addScaledVector(f, F).addScaledVector(h, d * cameraScale);
     e.lookAt(w), e.fov += .22 * (_ - e.fov), e.updateProjectionMatrix();
 }
 
@@ -30292,8 +30221,10 @@ function kS(e, t, a, n, i) {
     e.updateProjectionMatrix();
 }
 
-// Opponents start behind the player, so a slow download may finish during the intro.
-const OPPONENT_GRACE_MS = 150, OPPONENT_WAIT_MS = 1500;
+// Opponents start behind the player, so a slow download may finish during the intro or under the red lights.
+const OPPONENT_GRACE_MS = 50;
+
+const CAMERA_TILT_RATE = 5;
 
 function wS(e) {
     const t = new URLSearchParams(window.location.search).has("autoDrive");
@@ -30318,9 +30249,9 @@ function wS(e) {
     const o = nS(), s = bg(), c = vF();
     let l = null, d = null;
     const f = DF("video/beginning.mp4"), u = iS(), h = TF(), b = b_(), p = (e, t) => {
-        o.style.display = isPlayerWaiting ? "" : "none", o.setLoadingState ? o.setLoadingState(e, t) : o.textContent = e;
+        o.setShown(isPlayerWaiting), o.setLoadingState ? o.setLoadingState(e, t) : o.textContent = e;
     }, m = () => {
-        o.style.display = "none";
+        o.setShown(!1);
     }, S0 = () => globalThis.__F1TI_TRACK_CONFIG__?.name || "上海赛车场";
     p(`${S0()} GLB 主游戏\n正在加载地图...`, 2);
     let g = null, F = null, earlyIntro = null, bootFailed = !1, trackBootPreparationDone = !1;
@@ -30328,7 +30259,7 @@ function wS(e) {
         isPlayerWaiting = !1, m(), c.hide(), l?.hide(), d?.setVisible(!1), s.show(e => {
             isPlayerWaiting = !0;
             if (bootFailed) return s.hide(), showBootFailure();
-            if (!g || !trackBootPreparationDone) return F = e, s.hide(), earlyIntro = f.play(), void p(`${S0()} GLB 主游戏\n正在完成赛道准备...`, 76);
+            if (!g || !trackBootPreparationDone) return F = e, s.hide(), earlyIntro = f.play(), void p(`${S0()} GLB 主游戏\n正在完成赛道准备...`);
             s.hide(), g(e);
         }, () => {
             window.dispatchEvent(new Event(eS));
@@ -30355,7 +30286,7 @@ function wS(e) {
         targetHeightM: 1.1,
         groundSinkM: .06
     };
-    for (const e of Object.values(kw)) Dw(e, opponentFit).catch(() => {});
+    for (const e of rivalCars(gb(), YM.length - 1)) Dw({ url: e.rivalUrl, isRigged: !0 }, opponentFit).catch(() => {});
     let A = QM() ?? gb(), k = Yg();
     const w = () => "fun" === k, M = () => w() && "lion" === A;
     let S = null, T = null, E = !1, D = !1, R = "default";
@@ -30409,6 +30340,9 @@ function wS(e) {
         position: null
     };
     z.add(O.group), r.scene.add(z);
+    const racingLineLoad = loadRacingLine(currentTrackId()), contacts = createContactSolver(), cameraNormal = new ra(0, 1, 0);
+    let raceRecord = null;
+    const cameraFollow = createCameraFollow();
     let B = null, V = "third", H = "chase", W = 0;
     const updateDashboard = (dt, nowMs, input) => {
         de || (playerTelemetry.reset(), se?.resetTelemetry());
@@ -30481,6 +30415,7 @@ function wS(e) {
         const a = [ "sidepod", "cockpit" ], n = a.includes(H) || a.includes(e);
         H = e, V = "cockpit" === e ? "first" : "third", W = n ? 0 : .48, Pe(), l?.setView(e);
     };
+    f.prepare();
     l = createViewSwitcher({
         views: xF,
         initialView: H,
@@ -30488,7 +30423,7 @@ function wS(e) {
     });
     // The song is streamed and would compete with the track and the opponents for a slow connection.
     let mayStartSong = !1;
-    globalThis.__F1TI_ASSETS__.settled([ globalThis.__F1TI_TRACK_CONFIG__?.url || gx, ...Object.values(kw).map(e => e.url) ]).then(() => {
+    globalThis.__F1TI_ASSETS__.settled([ globalThis.__F1TI_TRACK_CONFIG__?.url || gx, ...rivalCars(gb(), YM.length - 1).map(e => e.rivalUrl) ]).then(() => {
         mayStartSong = !0, D && S && (E = !0, S.start());
     });
     const je = () => {
@@ -30504,7 +30439,7 @@ function wS(e) {
             pS(B.state.pos, B.state.heading), qf("已保存当前位置为 GLB 主游戏起点"), e.preventDefault();
         }
     }), new Km((e, a) => {
-        const frameMs = a;
+        const frameMs = a, frameSeconds = e;
         if (document.body.classList.contains("f1s-home-active") || document.body.classList.contains("f1s-guide-active") || document.body.classList.contains("f1s-garage-active") || document.body.classList.contains("f1s-race-menu-active")) return;
         if (!B || !trackBootPreparationDone) return void (q && r.render());
         const n = d?.getInput() ?? {
@@ -30531,17 +30466,25 @@ function wS(e) {
             drs: !0,
             manualThrottle: !0
         } : o;
-        B.setArcadeBoost(w() ? U : 0), de && (t ? Re(e) : B.update(e, s)), B.consumeObstacleImpact() && w() && (Dk(), 
-        M() && j.play("hit")), de && !ge && ye(e);
+        B.setArcadeBoost(w() ? U : 0), de && (t ? Re(e) : B.update(e, s)), B.consumeObstacleImpact() && de && !ge && (raceRecord.hitWall(), w() && (Dk(), 
+        M() && j.play("hit"))), de && !ge && ye(e);
         const l = N.update(e);
         if (txPlacePlayerVisual(B.state), xS(z, B.state.pos, B.state.heading, B.state.normal), 
         Pe(), N.isAwaitingContinue()) return Me || (Me = !0), void (a - we >= 1e3 / 12 && (we = a, 
         r.render()));
         Me && !N.isActive() && (Me = !1, we = 0);
         const f = Math.min(1, B.state.speed / 82), u = l.active ? l.steer : t ? Ee : n.steer;
-        if (P.update(e, f, u), updateDashboard(e, frameMs, s), O.update(e, f, u), S?.setEngine(s.throttle, f), xe?.group.visible && xe.update(B.state.speed, .001 * performance.now()), 
-        !de || fe || ge || yS(ie, re, e, trackGround), de && !fe && !ge && "marina-bay" !== globalThis.__F1TI_TRACK_CONFIG__?.id && txResolvePlayerOpponentCollision(B.state, ie, e) && (txPlacePlayerVisual(B.state), 
-        xS(z, B.state.pos, B.state.heading, B.state.normal), Dk(), M() && j.play("hit")), fe || se?.update(ie, B.state.pos), !(l.active || X || J || ae)) {
+        if (P.update(e, f, u), updateDashboard(e, frameMs, s), O.update(e, f, u), S?.setEngine(s.throttle, f), xe?.group.visible && xe.update(B.state.speed, .001 * performance.now(), B.state.pos, B.state.heading, P.group.scale.x), 
+        !de || fe || ge || (yS(ie, re, e, trackGround, B.state), contacts.resolve(B.state, ie, e, trackCarScale()) > 0 && (raceRecord.hitCar(), Dk(), M() && j.play("hit")), 
+        txPlacePlayerVisual(B.state), xS(z, B.state.pos, B.state.heading, B.state.normal), raceRecord.update(e, {
+            x: B.state.pos.x,
+            z: B.state.pos.z,
+            speed: B.state.speed,
+            onRoad: B.state.onRoad,
+            throttle: s.throttle,
+            brake: s.brake,
+            steer: s.steer
+        }, ie), dashboardData.position = raceRecord.place), fe || se?.update(ie, B.state.pos), !(l.active || X || J || ae)) {
             const t = W > 0 ? r.camera.position.clone() : null, a = W > 0 ? r.camera.quaternion.clone() : null;
             if ("free" === tunerView) {
                 const e = Math.cos(tunerOrbit.pitch) * tunerOrbit.distance;
@@ -30555,8 +30498,10 @@ function wS(e) {
                 brake: s.brake,
                 speedRatio: f
             }) : kS(r.camera, B.state.pos, B.state.heading, B.state.normal, O); else {
-                const e = "chaseFar" === H ? RM.chaseFar : "rearWing" === H ? RM.rearWing : "sidepod" === H ? RM.sidepod : ne;
-                AS(r.camera, B.state.pos, B.state.heading, B.state.normal, e, A, U, Ae, "rearWing" === H ? .18 : "sidepod" === H ? .04 : .65, "sidepod" === H ? .72 : 0, "sidepod" === H ? .35 : 0);
+                const e = "chase" === H ? ne : RM[H] ?? ne;
+                cameraFollow.update(frameSeconds, B.state.heading, f);
+                cameraNormal.lerp(B.state.normal, 1 - Math.exp(-CAMERA_TILT_RATE * frameSeconds)).normalize(), 
+                AS(r.camera, B.state.pos, cameraFollow.heading(e), cameraNormal, cameraFollow.settings(e, P.group.scale.x), A, U, Ae, "tvPod" === H ? .08 : "sidepod" === H ? .04 : .65, e.side ?? 0, e.sideAim ?? 0);
             }
             if (t && a) {
                 const n = 1 - Math.exp(10 * -e);
@@ -30585,6 +30530,8 @@ function wS(e) {
         })), c.update({
             speedKmh: 3.6 * B.state.speed,
             lapMs: de ? performance.now() - ue : 0,
+            place: raceRecord?.place,
+            fieldSize: raceRecord?.fieldSize,
             mode: "keyboard"
         }), Me ? a - we >= 1e3 / 12 && (we = a, r.render()) : (we = 0, r.render());
     }, r.recommendedMaxFps).start(), x.ready.then(async () => {
@@ -30714,12 +30661,13 @@ function wS(e) {
             console.warn("[F1S] GLB ground grid fallback:", Le), _ = FA(x);
         }
         trackGround = _, p(`${S0()} GLB 主游戏\n地面采样已完成`, 94);
+        const drawnLine = await racingLineLoad;
         const preserveYasSavedGrid = "yas-marina" === globalThis.__F1TI_TRACK_CONFIG__?.id && Array.isArray(globalThis.__F1TI_TRACK_CONFIG__?.calibration?.placements) && globalThis.__F1TI_TRACK_CONFIG__.calibration.placements.length > 0, fixedGridTrack = "spa" === globalThis.__F1TI_TRACK_CONFIG__?.id || "suzuka" === globalThis.__F1TI_TRACK_CONFIG__?.id || "cota" === globalThis.__F1TI_TRACK_CONFIG__?.id || Array.isArray(globalThis.__F1TI_TRACK_CONFIG__?.calibration?.placements) && globalThis.__F1TI_TRACK_CONFIG__.calibration.placements.length >= 5;
         const hasFixedTrackGrid = fixedGridTrack && Array.isArray(globalThis.__F1TI_TRACK_CONFIG__?.grid) && globalThis.__F1TI_TRACK_CONFIG__.grid.length >= 5;
         const autoGrid = preserveYasSavedGrid || hasFixedTrackGrid ? null : txAutoGrid(x.group, globalThis.__F1TI_TRACK_CONFIG__);
         autoGrid && (Z.splice(0, Z.length, ...autoGrid), globalThis.__F1TI_TRACK_CONFIG__.grid = autoGrid);
         let v = vS(_, Z);
-        txProjectTrackRouteToGround(_), _ = txRedBullRingTurnTwoGround(_), trackGround = _, deferredYasRoadObjectCleanup?.(), Ae = gA(x), xe = aM(r.scene), B = Qw(_, v, Ae), tunerOrbit.target.copy(v.pos), ve?.update(v.pos, !0), txPlacePlayerVisual(B.state), 
+        txProjectTrackRouteToGround(_), _ = txRedBullRingTurnTwoGround(_), trackGround = _, deferredYasRoadObjectCleanup?.(), Ae = gA(x), xe = aM(r.scene), drawnLine && !routeDragMode && (xe = showRacingLine(xe, drawnLine)), raceRecord = createRaceRecord(drawnLine ?? lineFromRoute()), B = Qw(_, v, Ae), tunerOrbit.target.copy(v.pos), ve?.update(v.pos, !0), txPlacePlayerVisual(B.state), 
         xS(z, B.state.pos, B.state.heading, B.state.normal), Pe();
         const tunerCars = () => Z.map(e => ({
             id: e.id,
@@ -30773,7 +30721,7 @@ function wS(e) {
             }
             v = s, B.reset(v), de = !1, fe = !1, ge = !1, txPlacePlayerVisual(B.state), 
             xS(z, B.state.pos, B.state.heading, B.state.normal), Pe(), ve?.update(v.pos, !0), 
-            r.updateShadowFollow(B.state.pos), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, ne, A, 0, Ae);
+            r.updateShadowFollow(B.state.pos), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, cameraFollow.settings(ne, P.group.scale.x), A, 0, Ae);
             return !0;
         }, tunerTeleport = e => tunerSetCarPose("player", e), tunerSelectCar = e => {
             const t = Z.find(t => t.id === e);
@@ -30895,12 +30843,12 @@ function wS(e) {
             detail: tunerState()
         }));
         const T = () => {
-            B && (N.cancel(), B.reset(v), De(v.pos), he = 0, be = !1, pe = 0, me = Ce(v.pos), 
+            B && (N.cancel(), B.reset(v), cameraNormal.copy(B.state.normal), contacts.reset(), raceRecord.reset(), dashboardData.position = null, De(v.pos), he = 0, be = !1, pe = 0, me = Ce(v.pos), 
             ge = !1, Fe = !1, I.reset(), j.resetRace(), L.resetRace(), U = 0, B.setArcadeBoost(0), 
             r.setArcadeBoost(0), k = Yg(), P.setArcadeMode(w()), C(w() ? "lion-race" : "default", .42), 
             txPlacePlayerVisual(B.state), xS(z, B.state.pos, B.state.heading, B.state.normal), 
             Pe(), ie = FS(Z, _), re = _S(ie), oe = new Map(Z.filter(e => "player" !== e.id).map((e, t) => [ e.id, ie[t] ])), 
-            se?.update(ie), ce?.resetTrail(), r.updateShadowFollow(B.state.pos), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, ne, A, 0, Ae));
+            se?.update(ie), ce?.resetTrail(), r.updateShadowFollow(B.state.pos), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, cameraFollow.settings(ne, P.group.scale.x), A, 0, Ae));
         }, E = () => {
             le && (le.destroy(), le = null);
         }, D = () => {
@@ -30919,7 +30867,7 @@ function wS(e) {
             u.light(0), le = bm(e, e => {
                 Tk(), navigator.vibrate && navigator.vibrate(60 + 20 * e), u.light(e);
             }, () => {
-                Ek(), M() && (j.play("start", !0), L.show("start")), navigator.vibrate && navigator.vibrate([ 0, 200, 50, 100, 30, 150 ]), 
+                se?.showStandIns(), Ek(), M() && (j.play("start", !0), L.show("start")), navigator.vibrate && navigator.vibrate([ 0, 200, 50, 100, 30, 150 ]), 
                 fe = !1, de = !0, ue = performance.now(), he = 0, be = !1, pe = 0, me = Ce(B?.state.pos ?? v.pos), 
                 ge = !1, Fe = !1, u.go(), d?.recenter();
             });
@@ -30930,27 +30878,15 @@ function wS(e) {
             w() && C("lion-finish", .58), c.hide(), l?.hide(), d?.setVisible(!1);
             const e = Math.max(0, performance.now() - ue), t = 3.6 * B.state.topSpeed;
             u.hide();
-            const a = {
+            const {measured, marks: n} = raceRecord.finish(e / 1e3, t), isPersonalBest = saveBestLap(currentTrackId(), e), a = {
                 bestLapMs: e,
                 topSpeedKmh: t,
-                wallHits: B.state.onRoad ? 0 : 1,
-                carHits: 0,
-                finalPosition: 1,
-                fieldSize: Math.max(1, ie.length + 1)
-            }, n = {
-                pace: Math.round(Math.min(100, Math.max(0, .45 * (t - 100) + .5 * Math.max(0, 110 - e / 1e3)))),
-                consistency: B.state.onRoad ? 82 : 58,
-                clean: B.state.onRoad ? 92 : 65,
-                cornering: 70,
-                braking: 68,
-                racingLine: B.state.onRoad ? 82 : 58,
-                attack: 76,
-                defense: 62,
-                risk: Math.round(Math.min(100, Math.max(20, .22 * t))),
-                comeback: 62,
-                pressure: 72,
-                management: B.state.onRoad ? 80 : 58
+                wallHits: measured.wallHits,
+                carHits: measured.carHits,
+                finalPosition: measured.place,
+                fieldSize: measured.fieldSize
             };
+            console.info("[F1S] race record", measured, n);
             (async () => {
                 if (Rk(), "spa" === globalThis.__F1TI_TRACK_CONFIG__?.id) {
                     Ck(), M() && (j.play("finish", !0), L.show("finish")), navigator.vibrate && navigator.vibrate([ 80, 45, 120 ]);
@@ -30977,7 +30913,7 @@ function wS(e) {
                     opponentHits: a.carHits,
                     position: a.finalPosition,
                     fieldSize: a.fieldSize,
-                    isPB: !1,
+                    isPB: isPersonalBest,
                     onRestart: () => {
                         h.hide(), Fe = !1, T(), D();
                     },
@@ -31020,7 +30956,7 @@ function wS(e) {
                     }
                     const introPlayback = earlyIntro ?? f.play();
                     earlyIntro = null;
-                    p(`${S0()} GLB 主游戏\n正在初始化比赛视角...`, 99), await nextFrame(), Ie("first" === e.cameraMode ? "cockpit" : "chase", !1), 
+                    p(`${S0()} GLB 主游戏\n正在初始化比赛视角...`, 99), await nextFrame(), Ie({ first: "cockpit", tvPod: "tvPod" }[e.cameraMode] ?? "chase", !1), 
                     xe && (xe.group.visible = e.racingGuideEnabled), Pe(), r.setPerformanceMode(e.performanceMode), 
                     nu(e.performanceMode), p(`${S0()} GLB 主游戏\n正在重置赛车状态...`, 99), await nextFrame(), T(), await r.prewarm();
                     const bootTimeout = (e, t, a) => Promise.race([ Promise.resolve(e), new Promise((e, n) => window.setTimeout(() => n(new Error(`${a} timeout after ${t}ms`)), t)) ]);
@@ -31035,9 +30971,6 @@ function wS(e) {
                         null));
                     }
                     c && (d?.destroy(), d = c), window.clearTimeout(watchdog), revealBoot(), await bootTimeout(introPlayback, 13e3, "intro video").catch(e => console.warn("[F1S] intro video timeout, continuing:", e)), 
-                    await bootTimeout(se?.ready, OPPONENT_WAIT_MS, "opponents").catch(e => {
-                        console.warn("[F1S] starting with stand-in cars:", e), se?.showStandIns();
-                    }), 
                     finishBoot();
                 } catch (e) {
                     window.clearTimeout(watchdog), revealBoot(e), finishBoot();
@@ -31047,6 +30980,8 @@ function wS(e) {
             const e = F;
             F = null, s.hide(), g(e);
         }
+        finishTrack(x.group);
+        new URLSearchParams(window.location.search).has("plainLight") || addBakedLight(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
         const trackDetailReady = x.loadDetail().catch(e => (console.warn("[F1S] track detail skipped:", e), 
         null));
         const attachTrackDetail = async () => {
@@ -31084,7 +31019,7 @@ function wS(e) {
         applyCarScale(), ce = LF(txMinimapData(x.group, (xe?.routePoints ?? PM).map(e => ({
             x: e[0],
             z: e[2]
-        })), Z)), ce.resetTrail(), ce.show(), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, ne, A, 0, Ae), 
+        })), Z)), ce.resetTrail(), ce.show(), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, cameraFollow.settings(ne, P.group.scale.x), A, 0, Ae), 
         p(`${S0()} GLB 主游戏\n正在加载 AI 赛车...`, 96), await Promise.race([ se?.ready, new Promise(e => window.setTimeout(e, OPPONENT_GRACE_MS)) ]), applyCarScale(), se?.update(ie), 
         p(`${S0()} GLB 主游戏\n正在初始化控制...`, 98), d = await Promise.race([ Qm("keyboard"), new Promise(e => window.setTimeout(() => e(null), 5e3)) ]).catch(e => (console.warn("[F1S] initial keyboard setup skipped:", e), 
         null)), p(`${S0()} GLB 主游戏\n正在完成赛道准备...`, 99), await attachTrackDetail().catch(e => console.warn("[F1S] track detail failed:", e)), await r.prewarm(), trackBootPreparationDone = !0, 
@@ -31129,7 +31064,7 @@ function wS(e) {
             defaults: DM,
             storageKey: ZM,
             onChange: e => {
-                ne = e, B && AS(r.camera, B.state.pos, B.state.heading, B.state.normal, ne, A, 0, Ae);
+                ne = e, B && AS(r.camera, B.state.pos, B.state.heading, B.state.normal, cameraFollow.settings(ne, P.group.scale.x), A, 0, Ae);
             },
             onClose: () => {
                 K = !1, de = !X && !J, je(), qf("已进入驾驶预览", 1400);

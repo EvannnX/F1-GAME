@@ -1,7 +1,8 @@
 // Places the camera at the driver's eyes. The head is strapped to the car but not rigid: it leans a
 // little in corners, dips under braking and looks towards the corner, as in real helmet footage.
 
-const FOV = 62
+const FOV = 60
+const TOP_SPEED_FOV = 66
 const NEAR_M = 0.07
 const PITCH = -0.115 // looking slightly down at the road, so the wheel stays in view
 const HEAD = { sway: 0.018, roll: 0.022, look: 0.085, brakeDip: 0.02, brakeForward: 0.014, buzz: 0.0007 }
@@ -30,9 +31,10 @@ export function createDriverView(T) {
       euler.set(PITCH - head.brake * HEAD.brakeDip, -head.side * HEAD.look, head.side * HEAD.roll)
       camera.quaternion.multiply(forwardTurn).multiply(tilt.setFromEuler(euler))
       const near = NEAR_M * scale.x
-      if (camera.near === near && camera.fov === FOV) return
+      const fov = FOV + (TOP_SPEED_FOV - FOV) * Math.min(1, speedRatio)
+      if (camera.near === near && camera.fov === fov) return
       camera.near = near
-      camera.fov = FOV
+      camera.fov = fov
       camera.updateProjectionMatrix()
     },
   }

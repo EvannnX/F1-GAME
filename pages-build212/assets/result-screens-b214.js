@@ -1,5 +1,5 @@
-// Pages after the finish line: replay titles, driver match and race summary. Styles: screens-b213.css.
-import { button, element, shade, trackPhoto } from './screens-b213.js'
+// Pages after the finish line: replay titles, driver match and race summary. Styles: screens-b214.css.
+import { button, element, shade, trackPhoto } from './screens-b214.js'
 
 const REASON_COUNT = 3
 const TAG_COUNT = 4
@@ -109,7 +109,7 @@ export function createRaceSummary({ formatTime, bestLap }) {
         stat('名次', race.position, `/ ${race.fieldSize}`),
         stat('最高时速', Math.round(race.topSpeedKmh), 'km/h'),
         stat('撞墙', race.crashes, '次'),
-        stat('追尾', race.opponentHits, '次'),
+        stat('接触对手', race.opponentHits, '次'),
         ...(best ? [stat(race.isPB ? '刷新个人最快圈' : '个人最快圈', formatTime(best))] : []),
       ]),
     ])

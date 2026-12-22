@@ -9,7 +9,7 @@ const OPEN_ON_START_MS = 3600
 const CAMERAS = {
   chase: { x: 10, y: 9, reach: 1 },
   chaseFar: { x: 4, y: 4.5, reach: 1.3 },
-  rearWing: { x: 21.8, y: 6, reach: 1 },
+  tvPod: { x: 39.5, y: 8, reach: 1 },
   sidepod: { x: 41, y: 18.5, reach: 0.85 },
   cockpit: { x: 45.5, y: 10.5, reach: 0.9 },
 }

@@ -12,22 +12,33 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
-    <link rel="modulepreload" crossorigin href="./assets/index-b213.js" />
+    <link rel="preload" as="image" fetchpriority="high" href="./assets/home-poster-b213.webp" />
+    <link rel="modulepreload" crossorigin href="./assets/index-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/intro-film-b214.js" />
     <link rel="modulepreload" crossorigin href="./assets/garage-studio-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/ride-height-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/racing-line-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/race-record-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/traffic-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/driver-match-b214.js" />
     <link rel="modulepreload" crossorigin href="./assets/wheel-parts-b213.js" />
-    <link rel="modulepreload" crossorigin href="./assets/cockpit-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/cockpit-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/cars-2026-b214.js" />
     <link rel="modulepreload" crossorigin href="./assets/cockpit-opening-b213.js" />
-    <link rel="modulepreload" crossorigin href="./assets/driver-arms-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/driver-arms-b214.js" />
     <link rel="modulepreload" crossorigin href="./assets/suit-cloth-b213.js" />
-    <link rel="modulepreload" crossorigin href="./assets/driver-view-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/driver-view-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/race-camera-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/baked-light-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/scene-look-b214.js" />
     <link rel="modulepreload" crossorigin href="./assets/rear-lights-b213.js" />
     <link rel="modulepreload" crossorigin href="./assets/car-telemetry-b213.js" />
     <link rel="modulepreload" crossorigin href="./assets/garage-style-b213.js" />
-    <link rel="modulepreload" crossorigin href="./assets/view-switcher-b213.js" />
-    <link rel="modulepreload" crossorigin href="./assets/screens-b213.js" />
-    <link rel="modulepreload" crossorigin href="./assets/result-screens-b213.js" />
+    <link rel="modulepreload" crossorigin href="./assets/view-switcher-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/screens-b214.js" />
+    <link rel="modulepreload" crossorigin href="./assets/result-screens-b214.js" />
     <title>Formula TI | 测测你的 Formula TI</title>
-    <link rel="stylesheet" href="./assets/screens-b213.css">
+    <link rel="stylesheet" href="./assets/screens-b214.css">
     <style>
       :root {
         --bg: #0a0e1a;
@@ -265,9 +276,11 @@
     <script src="./asset-loader.js?v=66-fast-load-213"></script>
     <script src="./track-selector.js?v=66-fast-load-213"></script>
     <script src="./track-tuner.js?v=66-fast-load-213"></script>
-<script type="module" crossorigin src="./assets/index-b213.js"></script>
+<script type="module" crossorigin src="./assets/index-b214.js"></script>
   </head>
   <body>
+    <!-- The first picture, before any script has run. The start page covers it. -->
+    <div id="first-picture" style="position:fixed;inset:0;background:#050607 url(./assets/home-poster-b213.webp) 50% 0 / cover"></div>
     <div id="app"></div>
     <div id="rotate-mask">
       <div class="icon"></div>
