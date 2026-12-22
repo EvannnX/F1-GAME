@@ -2,7 +2,7 @@
 
 const FILE = (id) => new URL(`racing-lines/${id}-b214.json`, import.meta.url).href
 
-// Handling of the player's car in index-b214.js. Change both together.
+// Handling of the player's car in index-b215.js. Change both together.
 const TOP_SPEED = 82
 const TURN_RATE = 2.9 * 0.85
 const TURN_LOSS = 0.52

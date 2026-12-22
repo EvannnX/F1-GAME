@@ -1,0 +1,10 @@
+{
+ "default": {"at": 0, "eye": [9.5, -1.2, 0.55], "look": [0, 1.0, 0.45], "lens": 32, "sun": 172, "elev": 6, "strength": 0.2, "haze": 0.3, "fill": 260, "asphalt": 0.4, "steer": 0},
+ "spa": {"car": "mercedes"},
+ "suzuka": {"car": "redbull"},
+ "bahrain": {"car": "williams", "at": 8},
+ "yas-marina": {"car": "mclaren"},
+ "barcelona": {"car": "aston"},
+ "marina-bay": {"car": "cadillac", "sun": 188, "at": 12},
+ "red-bull-ring": {"car": "audi", "sun": 170, "at": 240}
+}
