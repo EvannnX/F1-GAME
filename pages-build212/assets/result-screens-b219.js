@@ -1,5 +1,5 @@
-// Pages after the finish line: replay titles, driver match and race summary. Styles: screens-b215.css.
-import { button, element, shade, trackPhoto } from './screens-b215.js'
+// Pages after the finish line: replay titles, driver match and race summary. Styles: screens-b219.css.
+import { button, element, shade, trackPhoto } from './screens-b219.js'
 
 const REASON_COUNT = 3
 const TAG_COUNT = 4

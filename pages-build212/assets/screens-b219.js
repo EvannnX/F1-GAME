@@ -1,5 +1,5 @@
 // Pages before the race (how to play, race settings, loading) and the overlays during it.
-// Styles: screens-b215.css.
+// Styles: screens-b219.css.
 
 const asset = (name) => new URL(name, import.meta.url).href
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -78,26 +78,6 @@ const NOTES = [
   ['赛制', '单圈决胜，冲线后生成你的 F1 车手匹配。'],
 ]
 
-// The licence of these models asks for the author, the source, the licence and a note that they were changed.
-const CREDIT_LINKS = {
-  car: 'https://sketchfab.com/3d-models/2026-williams-fw48-4efa51e6d64a4192a83418f1b715c671',
-  author: 'https://sketchfab.com/Tyler_Dave',
-  licence: 'https://creativecommons.org/licenses/by/4.0/',
-}
-
-function creditLink(label, href) {
-  const link = element('a', '', label)
-  link.href = href
-  link.target = '_blank'
-  link.rel = 'noopener'
-  return link
-}
-
-const modelCredit = () => element('p', 'f1s-guide__credit', [
-  creditLink('Williams FW48', CREDIT_LINKS.car), ' 赛车模型：', creditLink('Dave Love', CREDIT_LINKS.author), '，',
-  creditLink('CC BY 4.0', CREDIT_LINKS.licence), '，有改动',
-])
-
 export function createGuide({ onContinue, onBack, isTouch }) {
   const root = element('section', 'f1s-screen f1s-guide')
   root.setAttribute('aria-label', '玩法指南')
@@ -132,7 +112,7 @@ export function createGuide({ onContinue, onBack, isTouch }) {
     }
   })
   root.append(photo, shade(), element('div', 'f1s-screen__heading', '玩法指南'),
-    element('div', 'f1s-guide__main', [top, notes]), modelCredit(), element('div', 'f1s-screen__footer', [next]))
+    element('div', 'f1s-guide__main', [top, notes]), element('div', 'f1s-screen__footer', [next]))
   if (onBack) root.append(backButton('返回主菜单', () => { destroy(); onBack() }))
   document.body.append(root)
   document.body.classList.add('f1s-guide-active')

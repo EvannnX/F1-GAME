@@ -1,4 +1,4 @@
-/* Every full-screen page and race overlay outside the garage. Same look as garage-style-b215.js. */
+/* Every full-screen page and race overlay outside the garage. Same look as garage-style-b219.js. */
 :root {
   --f1s-edge: clamp(24px, 4.6vw, 72px);
   --f1s-base: max(30px, calc(env(safe-area-inset-bottom) + 20px));
@@ -167,8 +167,6 @@
 .f1s-guide__pad--brake, .f1s-guide__pad--gas { width: 12%; border-radius: 8px; }
 .f1s-guide__pad--brake { right: 21%; height: 38%; }
 .f1s-guide__pad--gas { right: 6%; height: 56%; }
-.f1s-guide__credit { position: absolute; z-index: 3; right: var(--f1s-edge); bottom: 7px; margin: 0; color: var(--f1s-quiet); font-size: 11px; line-height: 1.5; }
-.f1s-guide__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .f1s-guide--leaving { opacity: 0; transition: opacity .26s ease; pointer-events: none; }
 
 /* ---------- track ---------- */
@@ -367,7 +365,6 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
 
   .f1s-guide__main { top: 66px; width: calc(100vw - var(--f1s-edge) * 2); gap: 10px; }
   .f1s-guide h1 { font-size: 23px; }
-  .f1s-guide__credit { top: 14px; bottom: auto; }
   .f1s-guide .f1s-screen__shade { background: linear-gradient(180deg, rgba(10, 7, 5, .82), rgba(10, 7, 5, 0) 26%), linear-gradient(90deg, rgba(10, 7, 5, .94) 24%, rgba(10, 7, 5, .78) 42%, rgba(10, 7, 5, 0) 70%), linear-gradient(0deg, rgba(10, 7, 5, .86), rgba(10, 7, 5, 0) 34%); }
   .f1s-guide__controls { margin-top: 12px; gap: 20px; }
   .f1s-guide__keys { --key: 48px; gap: 5px; }

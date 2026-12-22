@@ -3,14 +3,16 @@ import { EVENING, eveningSun, isEvening, lightEvening } from "./evening-b216.js"
 import { addBakedLight } from "./baked-light-b216.js";
 import { glazeBridges } from "./bridge-glass-b216.js";
 import { addGroundDetail } from "./ground-detail-b217.js";
+import { closeGroundGaps, finishScenery, removeStrays } from "./scenery-b219.js";
 import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDecals, mendFaces } from "./scene-look-b216.js";
 import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b216.js";
 import { createWordmark } from "./wordmark-b215.js";
 import { createIntroFilm } from "./intro-film-b215.js";
 import { filmArrived } from "./home-film-b218.js";
 import { matchStyle } from "./driver-match-b214.js";
-import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b218.js";
-import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b218.js";
+import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b219.js";
+import { createSightCheck, createWallContact, createRescue, createWalls, loadWalls } from "./walls-b219.js";
+import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b219.js";
 import { createContactSolver, movePassOffset, planTraffic } from "./traffic-b214.js";
 import { createRideHeight, fitRideSurface, PROBE_LENGTH_M, PROBE_WIDTH_M } from "./ride-height-b214.js";
 import { CARS_2026, findWheelRigs, RIGGED, rivalCars, rollWheels } from "./cars-2026-b214.js";
@@ -21,9 +23,9 @@ import { createDriverView } from './driver-view-b214.js';
 import { createRearLights } from './rear-lights-b213.js';
 import { createCarTelemetry } from './car-telemetry-b213.js';
 import { createViewSwitcher } from "./view-switcher-b214.js";
-import { GARAGE_CSS } from "./garage-style-b215.js";
-import { backButton, createGuide, createLoadingScreen, createRaceHud, createRaceMenu, createStartLights } from "./screens-b215.js";
-import { createDriverCard, createFinishOverlay, createRaceSummary } from "./result-screens-b215.js";
+import { GARAGE_CSS } from "./garage-style-b219.js";
+import { backButton, createGuide, createLoadingScreen, createRaceHud, createRaceMenu, createStartLights } from "./screens-b219.js";
+import { createDriverCard, createFinishOverlay, createRaceSummary } from "./result-screens-b219.js";
 
 var e = Object.defineProperty, t = (t, a, n) => a in t ? e(t, a, {
     enumerable: !0,
@@ -15033,10 +15035,6 @@ function Eu(e, t = {}) {
             a !== e && (a = e, z = null, s = b, A() ? k() : M(), C.setPerformanceMode(a), T(), 
             c(), B());
         },
-        setArcadeBoost: e => {
-            x = Mt.clamp(e, 0, 1), _ && (_.uniforms.strength.value = x), _ && (_.enabled = x > .001), 
-            !g && x > .001 && w(), v && (v.uniforms.strength.value = x);
-        },
         prewarm: () => z || (z = (async () => {
             await Promise.race([ N, new Promise(e => window.setTimeout(e, SKY_TIMEOUT_MS)) ]), B(), o.shadowMap.needsUpdate = !0;
             const e = new Set, t = [], a = [];
@@ -19480,17 +19478,6 @@ function um(e = {}) {
             const t = Ap[e];
             S.color.set(t.spark), i && (n.bodyMat.color.set(t.primary), n.accentMat.color.set(t.secondary));
         },
-        emitSpeedTrail: e => {
-            const a = Math.max(1, Math.floor(4 * e)), n = t.rotation.y, i = G.set(-Math.sin(n), 0, -Math.cos(n));
-            for (let r = 0; r < a; r++) {
-                const e = x % kp;
-                x++;
-                const a = t.position.x + 2.4 * i.x, n = t.position.z + 2.4 * i.z;
-                F[3 * e + 0] = a + 1.6 * (Math.random() - .5), F[3 * e + 1] = t.position.y + .4 + .3 * Math.random(), 
-                F[3 * e + 2] = n + 1.6 * (Math.random() - .5), _[e] = 1;
-            }
-            g.attributes.position.needsUpdate = !0;
-        },
         emitSparks: (e, t) => {
             for (let a = 0; a < t; a++) {
                 const t = E % kp;
@@ -19508,9 +19495,6 @@ function um(e = {}) {
         getSteering: () => f,
         updateCockpitDisplay: (e, t) => cockpit?.updateDisplay(e, t),
         updateRearLights: (nowMs, isHarvesting) => rearLights?.update(nowMs, isHarvesting),
-        setArcadeMode: e => {
-            j = e, e || (u = 0, h = 0, a.rotation.z = 0, a.position.y = 0);
-        },
         setFrontAxleDebugOffset: (e, a) => {
             for (const n of s) {
                 if (!n.steerable) continue;
@@ -21021,21 +21005,8 @@ function Zg(e) {
     return t.color.setScalar(e), t;
 }
 
-const qg = "f1s_formula_ti_race_mode_v1", Xg = "formula_ti_race_mode_v1";
 
-function Yg() {
-    try {
-        return "fun" === (localStorage.getItem(qg) ?? localStorage.getItem(Xg)) ? "fun" : "real";
-    } catch {
-        return "real";
-    }
-}
 
-function Jg(e) {
-    try {
-        localStorage.setItem(qg, e), localStorage.removeItem(Xg);
-    } catch {}
-}
 
 // Fully metallic paint only mirrors the dark room, so its own colour would be lost.
 const GARAGE_MAX_METALNESS = .5, GARAGE_MIN_ROUGHNESS = .36, GARAGE_FOV = 38, GARAGE_MAX_DISTANCE = 10.1, GARAGE_CLASSES = {
@@ -21102,10 +21073,10 @@ function aF(e) {
 function nF(e, t) {
     eF();
     const a = new URLSearchParams(window.location.search), n = a.has("specialLiveryCapture"), i = Mt.clamp(Number(a.get("captureYaw") ?? 0), -18, 18), r = Mt.clamp(Number(a.get("capturePitch") ?? 8), 3, 18), o = window.matchMedia("(pointer: coarse)").matches;
-    let s = Yg(), c = $g(), l = Math.max(0, c.findIndex(e => e.id === gb()));
+    let c = $g(), l = Math.max(0, c.findIndex(e => e.id === gb()));
     const d = document.createElement("section");
     d.className = "f1s-garage", d.classList.toggle("f1s-garage--capture", n), d.setAttribute("aria-label", "赛车车库"), 
-    d.innerHTML = '\n    <div class="f1s-garage__topline"></div>\n    <div class="f1s-garage__heading">选择赛车</div>\n    <div class="f1s-garage__mode-switch" aria-label="游戏模式">\n      <button class="f1s-garage__mode" data-mode="real" type="button">竞速模式<small>真实操控</small></button>\n      <button class="f1s-garage__mode" data-mode="fun" type="button">街机模式<small>道具与加速带</small></button>\n    </div>\n    <div class="f1s-garage__identity" aria-live="polite">\n      <div>\n        <div class="f1s-garage__team"></div>\n        <div class="f1s-garage__name"></div>\n        <div class="f1s-garage__model"></div>\n      </div>\n    </div>\n    <button class="f1s-garage__arrow f1s-garage__arrow--prev" type="button" aria-label="上一辆赛车" title="上一辆赛车"><span>‹</span></button>\n    <button class="f1s-garage__arrow f1s-garage__arrow--next" type="button" aria-label="下一辆赛车" title="下一辆赛车"><span>›</span></button>\n    <div class="f1s-garage__liveries f1s-garage__colors" aria-label="车身配色" hidden></div>\n    <div class="f1s-garage__liveries" aria-label="涂装方案" hidden></div>\n    <div class="f1s-garage__diy" hidden>\n      <input class="f1s-garage__logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>\n      <button class="f1s-garage__upload" type="button">上传涂装图片</button>\n      <button class="f1s-garage__clear-logo" type="button">清除</button>\n      <img class="f1s-garage__logo-preview" alt="涂装图片预览" hidden>\n      <span class="f1s-garage__logo-status" aria-live="polite"></span>\n    </div>\n    <div class="f1s-garage__footer">\n      <div class="f1s-garage__count"></div>\n      <button class="f1s-primary f1s-garage__continue" type="button">确认赛车</button>\n    </div>\n  ', 
+    d.innerHTML = '\n    <div class="f1s-garage__topline"></div>\n    <div class="f1s-garage__heading">选择赛车</div>\n    <div class="f1s-garage__identity" aria-live="polite">\n      <div>\n        <div class="f1s-garage__team"></div>\n        <div class="f1s-garage__name"></div>\n        <div class="f1s-garage__model"></div>\n      </div>\n    </div>\n    <button class="f1s-garage__arrow f1s-garage__arrow--prev" type="button" aria-label="上一辆赛车" title="上一辆赛车"><span>‹</span></button>\n    <button class="f1s-garage__arrow f1s-garage__arrow--next" type="button" aria-label="下一辆赛车" title="下一辆赛车"><span>›</span></button>\n    <div class="f1s-garage__liveries f1s-garage__colors" aria-label="车身配色" hidden></div>\n    <div class="f1s-garage__liveries" aria-label="涂装方案" hidden></div>\n    <div class="f1s-garage__diy" hidden>\n      <input class="f1s-garage__logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>\n      <button class="f1s-garage__upload" type="button">上传涂装图片</button>\n      <button class="f1s-garage__clear-logo" type="button">清除</button>\n      <img class="f1s-garage__logo-preview" alt="涂装图片预览" hidden>\n      <span class="f1s-garage__logo-status" aria-live="polite"></span>\n    </div>\n    <div class="f1s-garage__footer">\n      <div class="f1s-garage__count"></div>\n      <button class="f1s-primary f1s-garage__continue" type="button">确认赛车</button>\n    </div>\n  ', 
     document.body.appendChild(d), document.body.classList.add("f1s-garage-active");
     const f = document.createElement("div");
     f.className = "f1s-garage__canvas", d.prepend(f);
@@ -21234,8 +21205,7 @@ function nF(e, t) {
         z.textContent = a.name.startsWith(a.team) ? "" : a.team, O.textContent = a.name, B.textContent = a.model === a.name ? "" : a.model, 
         studio.setCar({
             mark: a.url === cb ? "FORMULA TI" : a.model,
-            accent: a.accent,
-            isFun: "fun" === s
+            accent: a.accent
         }), y(5), V.textContent = `${l + 1} / ${c.length}`, 
         H.hidden = "creator" !== a.id, W.hidden = "fom-special" !== a.livery && "fom-partner" !== a.livery, 
         Z.hidden = "audi" !== a.id, F.autoRotate = !1, L && (vp(u, L), L.visible = !1), 
@@ -21252,18 +21222,7 @@ function nF(e, t) {
         }).catch(e => {
             console.warn("[F1S] garage car load failed:", a.id, e);
         });
-    }, se = Array.from(d.querySelectorAll(".f1s-garage__mode")), ce = () => {
-        for (const e of se) {
-            const t = e.dataset.mode === s;
-            e.classList.toggle("is-active", t), e.setAttribute("aria-pressed", String(t));
-        }
-    }, le = e => {
-        if (e === s) return;
-        const t = c[l]?.id ?? gb();
-        s = e, Jg(e), c = $g(), l = Math.max(0, c.findIndex(e => e.id === t)), ce(), oe(l);
     };
-    for (const ve of se) ve.addEventListener("click", () => le("fun" === ve.dataset.mode ? "fun" : "real"));
-    ce();
     const de = () => oe(l - 1), fe = () => oe(l + 1);
     d.querySelector(".f1s-garage__arrow--prev").addEventListener("click", de), d.querySelector(".f1s-garage__arrow--next").addEventListener("click", fe), 
     X.addEventListener("click", () => q.click()), q.addEventListener("change", () => {
@@ -25920,166 +25879,6 @@ function pA(e) {
     }), t;
 }
 
-const spaObstacleMaterials = new Set([ "concrete-barrie-raw.001", "concrete-barrie-red.001", "barriers.001", "jersey.001", "walls.001", "ivy-wall.001", "stone-wall.001" ]);
-
-const suzukaObstacleMaterials = new Set([ "282_1", "282_5", "282_6", "282_7", "282_8", "282_38", "282_39", "282_40", "282_45", "282_77", "282_78", "282_79", "282_80" ]);
-
-// Verified road-side guardrail and concrete-wall atlases in the Marina Bay
-// GLB. Do not treat every non-road numbered material as solid: many of those
-// meshes are buildings, signs, transparent decoration or overhead scenery.
-const marinaBayObstacleMaterials = new Set([ "11001Mtl_71", "11001Mtl_72", "11001Mtl_73", "11001Mtl_79", "11001Mtl_80" ]);
-
-// Verified Red Bull Ring guardrail, concrete barrier and chain-link fence
-// atlases. Keep this list explicit: the numbered GLB also contains buildings,
-// grandstands and scenery that must never become invisible road blockers.
-const redBullRingObstacleMaterials = new Set([ "Acuredbullring1051Mtl.003_44", "Acuredbullring1051Mtl.003_45", "Acuredbullring1051Mtl.003_22", "Acuredbullring1051Mtl.003_33", "Acuredbullring1051Mtl.003_34", "Acuredbullring1051Mtl.003_63", "Acuredbullring1051Mtl.003_95" ]);
-
-function mA(e) {
-    const t = [];
-    return e.traverse(e => {
-        if (!(e instanceof si) || e.userData.driveVisualChunk) return;
-        const a = Array.isArray(e.material) ? e.material : [ e.material ];
-        if ("red-bull-ring" === globalThis.__F1TI_TRACK_CONFIG__?.id) return void (e.visible && a.some(e => redBullRingObstacleMaterials.has(e?.name ?? "")) && t.push(e));
-        if ("marina-bay" === globalThis.__F1TI_TRACK_CONFIG__?.id) return void (e.visible && a.some(e => marinaBayObstacleMaterials.has(e?.name ?? "")) && t.push(e));
-        if ("barcelona" === globalThis.__F1TI_TRACK_CONFIG__?.id) return void (a.some(e => !barcelonaRoadMaterial(e?.name ?? "")) && t.push(e));
-        if ("suzuka" === globalThis.__F1TI_TRACK_CONFIG__?.id) return void (a.some(e => suzukaObstacleMaterials.has(e?.name ?? "")) && t.push(e));
-        if ("spa" === globalThis.__F1TI_TRACK_CONFIG__?.id) {
-            return void (a.some(e => spaObstacleMaterials.has(e?.name ?? "")) && t.push(e));
-        }
-        a.some(t => Jx(e, t.name ?? "", a.length)) && t.push(e);
-    }), t;
-}
-
-// Only what stands between the wheels and the top of the car stops it: not a low edge, not a bridge above.
-const OBSTACLE_MIN_TOP_M = .1, OBSTACLE_REACH_M = 3.2;
-
-function gA(e) {
-    const t = mA(e.group), suzukaTrack = "suzuka" === globalThis.__F1TI_TRACK_CONFIG__?.id, barcelonaTrack = "barcelona" === globalThis.__F1TI_TRACK_CONFIG__?.id, marinaBayTrack = "marina-bay" === globalThis.__F1TI_TRACK_CONFIG__?.id, redBullRingTrack = "red-bull-ring" === globalThis.__F1TI_TRACK_CONFIG__?.id, a = .55, n = new Map, i = new Map, r = new Map;
-    let o = 0;
-    const s = new ra, c = new ra, l = new ra, d = new ra, f = new ra, u = new ra, h = new ra, b = new ra, p = (e, t) => `${Math.floor(e / 4)}:${Math.floor(t / 4)}`, m = (e, t = e.y, r = e.y) => {
-        const o = p(e.x, e.z), s = n.get(o), c = [ Math.round(e.x / a), Math.round(e.z / a), Math.floor(.5 * (t + r) / 1.25) ].join(":"), l = i.get(c);
-        if (l) return l.minY = Math.min(l.minY, t), void (l.maxY = Math.max(l.maxY, r));
-        if (s && s.length >= 512) return;
-        const d = {
-            point: e.clone(),
-            minY: t,
-            maxY: r
-        };
-        i.set(c, d), s ? s.push(d) : n.set(o, [ d ]);
-    }, g = (e, t) => {
-        const a = t.x - e.x, n = t.z - e.z, i = Math.hypot(a, n);
-        if (i < .18) return;
-        const s = {
-            a: e.clone(),
-            b: t.clone(),
-            minY: Math.min(e.y, t.y),
-            maxY: Math.max(e.y, t.y)
-        };
-        o++;
-        const c = Math.max(1, Math.ceil(i / 2.4));
-        for (let o = 0; o <= c; o++) {
-            const t = o / c, i = e.x + a * t, l = e.z + n * t, d = p(i, l), f = r.get(d);
-            f ? f.length < 320 && !f.includes(s) && f.push(s) : r.set(d, [ s ]);
-        }
-    }, F = (e, t, n, i) => {
-        const r = Math.hypot(t.x - e.x, t.z - e.z), o = Math.max(1, Math.ceil(r / a));
-        for (let a = 0; a <= o; a++) s.lerpVectors(e, t, a / o), m(s, n, i);
-    };
-    e.group.updateMatrixWorld(!0);
-    for (const y of t) {
-        const e = y.geometry.getAttribute("position");
-        if (!e) continue;
-        const t = y.geometry.getIndex(), a = Array.isArray(y.material) ? y.material : [ y.material ], n = suzukaTrack ? y.geometry.groups.length > 0 ? y.geometry.groups : [ {
-            start: 0,
-            count: t?.count ?? e.count,
-            materialIndex: 0
-        } ] : redBullRingTrack ? y.geometry.groups.length > 0 ? y.geometry.groups.filter(e => redBullRingObstacleMaterials.has(a[e.materialIndex ?? 0]?.name ?? "")) : [ {
-            start: 0,
-            count: t?.count ?? e.count,
-            materialIndex: 0
-        } ] : marinaBayTrack ? y.geometry.groups.length > 0 ? y.geometry.groups.filter(e => marinaBayObstacleMaterials.has(a[e.materialIndex ?? 0]?.name ?? "")) : [ {
-            start: 0,
-            count: t?.count ?? e.count,
-            materialIndex: 0
-        } ] : barcelonaTrack ? y.geometry.groups.length > 0 ? y.geometry.groups.filter(e => !barcelonaRoadMaterial(a[e.materialIndex ?? 0]?.name ?? "")) : [ {
-            start: 0,
-            count: t?.count ?? e.count,
-            materialIndex: 0
-        } ] : y.geometry.groups.length > 0 ? y.geometry.groups.filter(e => {
-            const t = a[e.materialIndex ?? 0];
-            return Jx(y, t?.name ?? "", a.length);
-        }) : Jx(y, a[0]?.name ?? "", a.length) ? [ {
-            start: 0,
-            count: t?.count ?? e.count,
-            materialIndex: 0
-        } ] : [], i = n.reduce((e, t) => e + Math.floor(t.count / 3), 0), r = i > 3e4, o = r ? 1 : Math.max(1, Math.ceil(i / 3e4));
-        for (const p of n) {
-            const a = Math.min(p.start + p.count, t?.count ?? e.count);
-            for (let n = p.start; n + 2 < a; n += 3 * o) {
-                const a = t ? t.getX(n) : n, i = t ? t.getX(n + 1) : n + 1, o = t ? t.getX(n + 2) : n + 2;
-                if (c.fromBufferAttribute(e, a).applyMatrix4(y.matrixWorld), l.fromBufferAttribute(e, i).applyMatrix4(y.matrixWorld), 
-                d.fromBufferAttribute(e, o).applyMatrix4(y.matrixWorld), h.subVectors(l, c), b.subVectors(d, c), 
-                u.crossVectors(h, b), !(u.lengthSq() < 1e-8) && (u.normalize(), !(Math.abs(u.y) > .5) && !(Math.max(c.y, l.y, d.y) - Math.min(c.y, l.y, d.y) < .12) && (f.copy(c).add(l).add(d).multiplyScalar(1 / 3), 
-                Number.isFinite(f.x) && Number.isFinite(f.y) && Number.isFinite(f.z)))) {
-                    const e = Math.min(c.y, l.y, d.y), t = Math.max(c.y, l.y, d.y);
-                    r ? (m(f, e, t), F(c, l, e, t), F(l, d, e, t), F(d, c, e, t)) : (g(c, l), g(l, d), 
-                    g(d, c), m(f, e, t), s.copy(c).add(l).multiplyScalar(.5), m(s, e, t), s.copy(l).add(d).multiplyScalar(.5), 
-                    m(s, e, t), s.copy(d).add(c).multiplyScalar(.5), m(s, e, t));
-                }
-            }
-        }
-    }
-    console.info(`[F1S] obstacle collider: ${t.length} meshes, ${o} segments`);
-    const _ = (e, t = {}) => {
-        if (0 === n.size && 0 === r.size) return null;
-        const a = (t.radius ?? 1.1) + .2, i = a * a, o = Math.floor((e.x - a) / 4), s = Math.floor((e.x + a) / 4), c = Math.floor((e.z - a) / 4), l = Math.floor((e.z + a) / 4), d = e.y + OBSTACLE_MIN_TOP_M, f = e.y + OBSTACLE_REACH_M * trackCarScale();
-        let u = null;
-        const h = new Set, b = new ra;
-        for (let p = o; p <= s; p++) for (let a = c; a <= l; a++) {
-            const o = r.get(`${p}:${a}`);
-            for (const t of o ?? []) {
-                if (h.has(t)) continue;
-                if (h.add(t), t.maxY < d || t.minY > f) continue;
-                const a = t.b.x - t.a.x, n = t.b.z - t.a.z, r = a * a + n * n, o = r > 1e-8 ? Mt.clamp(((e.x - t.a.x) * a + (e.z - t.a.z) * n) / r, 0, 1) : 0;
-                b.set(t.a.x + a * o, Mt.clamp(e.y, t.minY, t.maxY), t.a.z + n * o);
-                const s = e.x - b.x, c = e.z - b.z, l = s * s + c * c;
-                if (l > i || u && l >= u.distance * u.distance) continue;
-                const p = new ra(s, 0, c);
-                p.lengthSq() < 1e-5 && p.set(-n, 0, a), p.normalize(), u = {
-                    point: b.clone(),
-                    normal: p,
-                    distance: Math.sqrt(l)
-                };
-            }
-            const s = n.get(`${p}:${a}`);
-            if (s) for (const a of s) {
-                if (a.maxY < d || a.minY > f) continue;
-                const n = e.x - a.point.x, r = e.z - a.point.z, o = n * n + r * r;
-                if (!(o > i) && (!u || o < u.distance * u.distance)) {
-                    const i = new ra(n, 0, r);
-                    i.lengthSq() < 1e-5 && i.copy(t.side ?? new ra(1, 0, 0)), i.normalize(), u = {
-                        point: new ra(a.point.x, Mt.clamp(e.y, a.minY, a.maxY), a.point.z),
-                        normal: i,
-                        distance: Math.sqrt(o)
-                    };
-                }
-            }
-        }
-        return u;
-    };
-    return {
-        sampleObstacleBetween: (e, t, a = {}) => {
-            const n = e.distanceTo(t), i = a.radius ?? 1.1, r = Math.max(1, Math.ceil(n / Math.max(.12, .3 * i)));
-            for (let o = 1; o <= r; o++) {
-                s.lerpVectors(e, t, o / r);
-                const n = _(s, a);
-                if (n) return n;
-            }
-            return null;
-        },
-        sampleObstacleNear: _
-    };
-}
 
 function spaRoadMaterial(e) {
     const t = String(e ?? "").toLowerCase();
@@ -26090,12 +25889,6 @@ const suzukaRoadMaterials = new Set([ "f1ti_suzuka_road_repair", "282_63", "282_
 
 function suzukaRoadMaterial(e) {
     return suzukaRoadMaterials.has(String(e ?? ""));
-}
-
-const bahrainRoadMaterials = new Set([ "Merged_materials", "Material_41.001_71", "Material_41.001_90" ]);
-
-function bahrainRoadMaterial(e) {
-    return bahrainRoadMaterials.has(String(e ?? ""));
 }
 
 // MOTOROLA_96 is the continuous main-course asphalt. MOTOROLA_81/82 and the
@@ -26152,6 +25945,14 @@ function yasMarinaUpperDeckZone(e, t) {
     return e >= -62 && e <= 12 && t >= 14 && t <= 70;
 }
 
+// The upper face of the ground at a level: decals and kerbs lie on the road, roofs and lower decks do not count.
+function topNearLevel(hits, level) {
+    const near = Number.isFinite(level) ? hits.filter(e => e.point.y < level + GROUND_ABOVE_M && e.point.y > level - GROUND_BELOW_M) : hits;
+    return near.reduce((best, e) => !best || e.point.y > best.point.y ? e : best, null);
+}
+
+const GROUND_ABOVE_M = .6, GROUND_BELOW_M = 1.8;
+
 function FA(e) {
     const t = new Uf, a = new ra, n = new ra(0, -1, 0), i = bA(e.group), r = pA(e.group), trackId = globalThis.__F1TI_TRACK_CONFIG__?.id, nonShanghaiTrack = "shanghai" !== trackId, spaTrack = "spa" === trackId, suzukaTrack = "suzuka" === trackId, bahrainTrack = "bahrain" === trackId, yasMarinaTrack = "yas-marina" === trackId, barcelonaTrack = "barcelona" === trackId, marinaBayTrack = "marina-bay" === trackId, redBullRingTrack = "red-bull-ring" === trackId, o = nonShanghaiTrack ? [ e.group ] : r.length ? r : i.length ? i : [ e.group ], s = new Map;
     let c = "", l = !1;
@@ -26199,15 +26000,6 @@ function FA(e) {
                     isRunoff: e.isRunoff
                 } : null;
             }
-            if (bahrainTrack) {
-                const e = sampleBahrainSurface(i, r);
-                if (e) return s.size > 16e3 && s.clear(), s.set(u, e), {
-                    point: e.point.clone(),
-                    normal: e.normal.clone(),
-                    isRoad: e.isRoad,
-                    isRunoff: e.isRunoff
-                };
-            }
             l || (e.group.updateMatrixWorld(!0), l = !0), a.set(i, 3e3, r), t.set(a, n), t.near = 0, 
             t.far = 6e3;
             const h = t.intersectObjects(o, !0), chooseSuzukaLayer = e => {
@@ -26219,9 +26011,9 @@ function FA(e) {
                     i < a && (a = i, t = e[n]);
                 }
                 return t;
-            }, b = h.find(e => Mx.has(lA(e))) ?? null, spaRoad = spaTrack ? h.find(e => spaRoadMaterial(lA(e)) && uA(e) > .25) ?? null : null, suzukaRoadHits = suzukaTrack ? h.filter(e => (e.object.userData.f1tiSuzukaRoad || suzukaRoadMaterial(lA(e))) && uA(e) > .25) : [], suzukaRoad = chooseSuzukaLayer(suzukaRoadHits), suzukaGround = suzukaTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .25)) : null, bahrainRoadHits = bahrainTrack ? h.filter(e => bahrainRoadMaterial(lA(e)) && uA(e) > .55) : [], bahrainRoad = chooseSuzukaLayer(bahrainRoadHits), yasRoadHits = yasMarinaTrack ? h.filter(e => yasMarinaRoadHit(e) && uA(e) > .55) : [], yasRoad = chooseSuzukaLayer(yasRoadHits), yasGroundHits = yasMarinaTrack ? h.filter(e => uA(e) > .55).sort((e, t) => e.point.y - t.point.y) : [], yasGround = hasHeightHint ? chooseSuzukaLayer(yasGroundHits) : yasGroundHits[0] ?? null, barcelonaRoadHits = barcelonaTrack ? h.filter(e => barcelonaRoadMaterial(lA(e)) && uA(e) > .55) : [], barcelonaRoad = chooseSuzukaLayer(barcelonaRoadHits), barcelonaGround = barcelonaTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .55)) : null, marinaBayRoadHits = marinaBayTrack ? h.filter(e => marinaBayRoadMaterial(lA(e)) && uA(e) > .55) : [], marinaBayRoad = chooseSuzukaLayer(marinaBayRoadHits), marinaBayGround = marinaBayTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .55)) : null, redBullRingRoadHits = redBullRingTrack ? h.filter(e => redBullRingRoadMaterial(lA(e)) && uA(e) > .55) : [], redBullRingRoad = chooseSuzukaLayer(redBullRingRoadHits), redBullRingGround = redBullRingTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .55)) : null, p = spaTrack ? spaRoad ?? h.find(e => uA(e) > .25) ?? null : suzukaTrack ? suzukaRoad ?? suzukaGround : bahrainTrack ? bahrainRoad : yasMarinaTrack ? yasRoad ?? yasGround : barcelonaTrack ? barcelonaRoad ?? barcelonaGround : marinaBayTrack ? marinaBayRoad ?? marinaBayGround : redBullRingTrack ? redBullRingRoad ?? redBullRingGround : h.find(e => !Mx.has(lA(e)) && fA(e) && uA(e) > .25) ?? null ?? (b && uA(b) > .25 ? b : null) ?? h.find(e => uA(e) > .25) ?? null;
+            }, b = h.find(e => Mx.has(lA(e))) ?? null, spaRoad = spaTrack ? h.find(e => spaRoadMaterial(lA(e)) && uA(e) > .25) ?? null : null, suzukaRoadHits = suzukaTrack ? h.filter(e => (e.object.userData.f1tiSuzukaRoad || suzukaRoadMaterial(lA(e))) && uA(e) > .25) : [], suzukaRoad = chooseSuzukaLayer(suzukaRoadHits), suzukaGround = suzukaTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .25)) : null, bahrainGround = bahrainTrack ? topNearLevel(h.filter(e => uA(e) > .55), Number.isFinite(heightHint) ? heightHint : sampleBahrainSurface(i, r)?.point.y) : null, yasRoadHits = yasMarinaTrack ? h.filter(e => yasMarinaRoadHit(e) && uA(e) > .55) : [], yasRoad = chooseSuzukaLayer(yasRoadHits), yasGroundHits = yasMarinaTrack ? h.filter(e => uA(e) > .55).sort((e, t) => e.point.y - t.point.y) : [], yasGround = hasHeightHint ? chooseSuzukaLayer(yasGroundHits) : yasGroundHits[0] ?? null, barcelonaRoadHits = barcelonaTrack ? h.filter(e => barcelonaRoadMaterial(lA(e)) && uA(e) > .55) : [], barcelonaRoad = chooseSuzukaLayer(barcelonaRoadHits), barcelonaGround = barcelonaTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .55)) : null, marinaBayRoadHits = marinaBayTrack ? h.filter(e => marinaBayRoadMaterial(lA(e)) && uA(e) > .55) : [], marinaBayRoad = chooseSuzukaLayer(marinaBayRoadHits), marinaBayGround = marinaBayTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .55)) : null, redBullRingRoadHits = redBullRingTrack ? h.filter(e => redBullRingRoadMaterial(lA(e)) && uA(e) > .55) : [], redBullRingRoad = chooseSuzukaLayer(redBullRingRoadHits), redBullRingGround = redBullRingTrack ? chooseSuzukaLayer(h.filter(e => uA(e) > .55)) : null, p = spaTrack ? spaRoad ?? h.find(e => uA(e) > .25) ?? null : suzukaTrack ? suzukaRoad ?? suzukaGround : bahrainTrack ? bahrainGround : yasMarinaTrack ? yasRoad ?? yasGround : barcelonaTrack ? barcelonaRoad ?? barcelonaGround : marinaBayTrack ? marinaBayRoad ?? marinaBayGround : redBullRingTrack ? redBullRingRoad ?? redBullRingGround : h.find(e => !Mx.has(lA(e)) && fA(e) && uA(e) > .25) ?? null ?? (b && uA(b) > .25 ? b : null) ?? h.find(e => uA(e) > .25) ?? null;
             if (!p) return s.set(u, null), null;
-            const m = lA(p), isSpaRoad = spaTrack && spaRoadMaterial(m), isSuzukaRoad = suzukaTrack && (p.object.userData.f1tiSuzukaRoad || suzukaRoadMaterial(m)), isBahrainRoad = bahrainTrack && bahrainRoadMaterial(m), isYasMarinaRoad = yasMarinaTrack && yasMarinaRoadHit(p), isBarcelonaRoad = barcelonaTrack && barcelonaRoadMaterial(m), isMarinaBayRoad = marinaBayTrack && marinaBayRoadMaterial(m), isRedBullRingRoad = redBullRingTrack && redBullRingRoadMaterial(m), g = {
+            const m = lA(p), isSpaRoad = spaTrack && spaRoadMaterial(m), isSuzukaRoad = suzukaTrack && (p.object.userData.f1tiSuzukaRoad || suzukaRoadMaterial(m)), isBahrainRoad = bahrainTrack && !0 === sampleBahrainSurface(i, r)?.isRoad, isYasMarinaRoad = yasMarinaTrack && yasMarinaRoadHit(p), isBarcelonaRoad = barcelonaTrack && barcelonaRoadMaterial(m), isMarinaBayRoad = marinaBayTrack && marinaBayRoadMaterial(m), isRedBullRingRoad = redBullRingTrack && redBullRingRoadMaterial(m), g = {
                 point: p.point.clone(),
                 normal: hA(p),
                 isRoad: spaTrack ? isSpaRoad : suzukaTrack ? isSuzukaRoad : bahrainTrack ? isBahrainRoad : yasMarinaTrack ? isYasMarinaRoad : barcelonaTrack ? isBarcelonaRoad : marinaBayTrack ? isMarinaBayRoad : redBullRingTrack ? isRedBullRingRoad : nonShanghaiTrack || dA(p) || null !== b,
@@ -26239,7 +26031,7 @@ function FA(e) {
 
 async function _A(e, t = {}) {
     const a = t.cellSize ?? 8, n = performance.now(), i = t.timeBudgetMs ?? Number.POSITIVE_INFINITY, r = FA(e), o = (new ca).setFromObject(e.group), s = Math.floor((o.min.x - 24) / a) * a, c = Math.ceil((o.max.x + 24) / a) * a, l = Math.floor((o.min.z - 24) / a) * a, d = Math.ceil((o.max.z + 24) / a) * a, f = Math.max(2, Math.ceil((c - s) / a) + 1), u = Math.max(2, Math.ceil((d - l) / a) + 1), h = f * u;
-    if ([ "suzuka", "yas-marina", "barcelona", "marina-bay" ].includes(globalThis.__F1TI_TRACK_CONFIG__?.id)) return t.onProgress?.(1, "multi-level ground ready"), 
+    if ([ "suzuka", "yas-marina", "barcelona", "marina-bay", "bahrain", "red-bull-ring" ].includes(globalThis.__F1TI_TRACK_CONFIG__?.id)) return t.onProgress?.(1, "multi-level ground ready"), 
     r;
     if (h > 12e4 && Number.isFinite(i)) return t.onProgress?.(1, "ground acceleration ready"),
     r;
@@ -28598,111 +28390,7 @@ function Vw(e = {}) {
 
 new ra(0, 0, 1), new ra(0, 0, 1);
 
-const Hw = 1e-5;
-
-function Ww(e) {
-    e.locked = !1, e.normal.set(0, 0, 0);
-}
-
-function Zw(e, t) {
-    const a = e.dot(t);
-    return !(a >= 0 || (e.addScaledVector(t, -a), 0));
-}
-
-function qw(e, t, a, n, i, r, o) {
-    const s = {
-        radius: i,
-        side: a.clone().negate()
-    }, c = a.clone();
-    c.y = 0, c.lengthSq() > Hw && c.normalize().multiplyScalar(r);
-    const l = e.clone().add(c), d = t.clone().add(c), f = n.sampleObstacleNear(l, o.locked ? {
-        ...s,
-        radius: i + .45
-    } : s);
-    o.locked && (f ? (o.normal.copy(f.normal).normalize(), a.dot(o.normal) > .08 && Ww(o)) : Ww(o));
-    const u = t.clone().sub(e), h = u.length();
-    let b = o.locked && Zw(u, o.normal);
-    t.copy(e).add(u), d.copy(l).add(u);
-    let p = !1;
-    if (u.lengthSq() > Hw) {
-        const a = n.sampleObstacleBetween(l, d, s), i = !!f && u.dot(f.normal) >= -1e-5;
-        a && !i && (o.normal.copy(f?.normal ?? a.normal).normalize(), o.locked = !0, b = Zw(u, o.normal) || b, 
-        t.copy(e).add(u), p = !0);
-    }
-    const m = h > Hw ? pm(u.length() / h, 0, 1) : 0;
-    if (o.locked) {
-        const n = .72 + -.48 * pm(-a.dot(o.normal), 0, 1);
-        u.multiplyScalar(n), t.copy(e).add(u), d.copy(l).add(u), b = !0;
-    }
-    return {
-        corrected: b,
-        impacted: p,
-        move: u,
-        scraping: o.locked,
-        speedRetention: p ? .45 + .55 * m : 1
-    };
-}
-
-const Xw = 120 / 3.6, Yw = Mt.degToRad(3), Jw = 60 / 3.6;
-
-// The Red Bull Ring has several overlapping road/detail triangles around the
-// uphill Turn 2 approach.  Raycasting those triangles independently is
-// visually correct, but tiny height differences between adjacent faces make
-// the four vehicle probes alternate between layers and feel very bumpy.  Once
-// the authored route has been projected onto Object_8, use a private, smoothed
-// copy of that surface profile for vehicle physics in this corridor.  X/Z,
-// guide geometry, grid positions, map placement and the rendered GLB remain
-// untouched.
-function txRedBullRingTurnTwoGround(e) {
-    const t = globalThis.__F1TI_TRACK_CONFIG__, a = t?.route;
-    if ("red-bull-ring" !== t?.id || !e || !Array.isArray(a) || a.length < 280) return e;
-    const n = 38, i = 282, r = a.map(e => Number(e[1]) - .055);
-    // Remove triangle-to-triangle noise while retaining the long uphill grade.
-    // The filter is deliberately limited to the Turn 1 exit / Turn 2 / Turn 3
-    // approach and is feathered at both ends.
-    for (let e = 0; e < 6; e++) {
-        const e = r.slice();
-        for (let t = n; t <= i; t++) r[t] = .0625 * e[t - 2] + .25 * e[t - 1] + .375 * e[t] + .25 * e[t + 1] + .0625 * e[t + 2];
-    }
-    const o = (e, t, n) => {
-        const i = a[e], o = a[t], s = o[0] - i[0], c = o[2] - i[2], l = Math.max(1e-6, s * s + c * c), d = Mt.clamp(((n.x - i[0]) * s + (n.z - i[2]) * c) / l, 0, 1), f = i[0] + s * d, u = i[2] + c * d;
-        return {
-            distanceSq: (n.x - f) ** 2 + (n.z - u) ** 2,
-            segment: e,
-            fraction: d,
-            centerX: f,
-            centerZ: u
-        };
-    };
-    return {
-        sampleGroundAt: (t, s, c) => {
-            const l = e.sampleGroundAt(t, s, c);
-            if (!l) return null;
-            const d = {
-                x: t,
-                z: s
-            };
-            let f = null;
-            for (let e = n - 2; e <= i + 2; e++) {
-                const t = o(e, e + 1, d);
-                (!f || t.distanceSq < f.distanceSq) && (f = t);
-            }
-            if (!f || f.distanceSq > 900) return l;
-            const u = f.segment, h = f.fraction, b = Math.sqrt(f.distanceSq), p = Mt.clamp(Math.min((u - n) / 18, (i - u) / 18), 0, 1), m = Mt.clamp((30 - b) / 10, 0, 1), g = p * p * (3 - 2 * p) * (m * m * (3 - 2 * m));
-            if (g <= 1e-4) return l;
-            const F = r[u] + (r[u + 1] - r[u]) * h, centerGround = e.sampleGroundAt(f.centerX, f.centerZ, F), crossfall = centerGround ? Mt.clamp(l.point.y - centerGround.point.y, -1.25, 1.25) : 0, safeSurfaceY = F + crossfall + .065, _ = a[Math.max(n, u - 2)], y = a[Math.min(i, u + 3)], v = y[0] - _[0], x = r[Math.min(i, u + 3)] - r[Math.max(n, u - 2)], A = y[2] - _[2], k = Math.max(1e-5, v * v + A * A), tangentLength = Math.max(1e-5, Math.hypot(v, A)), tangentX = v / tangentLength, tangentZ = A / tangentLength, sideX = -tangentZ, sideZ = tangentX, bankHalfWidth = 3.6, bankLeft = e.sampleGroundAt(f.centerX + sideX * bankHalfWidth, f.centerZ + sideZ * bankHalfWidth, F), bankRight = e.sampleGroundAt(f.centerX - sideX * bankHalfWidth, f.centerZ - sideZ * bankHalfWidth, F), longitudinalSlope = x / tangentLength, lateralSlope = bankLeft && bankRight ? Mt.clamp((bankLeft.point.y - bankRight.point.y) / (2 * bankHalfWidth), -.3, .3) : 0, tangent = new ra(tangentX, longitudinalSlope, tangentZ).normalize(), side = new ra(sideX, lateralSlope, sideZ).normalize(), w = side.cross(tangent).normalize();
-            w.y < 0 && w.negate();
-            // Preserve the bend's real crossfall instead of assigning the
-            // centreline height to the whole road width.  The previous flat
-            // cross-section kept the longitudinal ride smooth, but on the
-            // banked part of Turn 2 it could place the inside wheels below the
-            // rendered asphalt.  A 6.5 cm safety offset prevents z-clipping
-            // without making the car visibly float.
-            l.point.y += (safeSurfaceY - l.point.y) * g, l.normal.lerp(w, g).normalize();
-            return l;
-        }
-    };
-}
+const Xw = 120 / 3.6, Yw = Mt.degToRad(3);
 
 function txYasDriveScale() {
     const trackId = globalThis.__F1TI_TRACK_CONFIG__?.id;
@@ -28711,7 +28399,7 @@ function txYasDriveScale() {
 
 function Qw(e, t, a) {
     const driveScale = txYasDriveScale();
-    const redBullRingStableSurface = "red-bull-ring" === globalThis.__F1TI_TRACK_CONFIG__?.id;
+    const wallContact = createWallContact(a);
     const n = {
         pos: t.pos.clone(),
         heading: t.heading,
@@ -28721,11 +28409,8 @@ function Qw(e, t, a) {
         onRoad: !0
     };
     let i = n.pos.clone();
-    const r = new ra, o = new ra, s = {
-        locked: !1,
-        normal: new ra
-    };
-    let c = 0, l = !1;
+    const r = new ra, o = new ra;
+    let l = !1;
     const ride = createRideHeight();
     const d = (e, t = 0, a = !1) => {
         const i = e.point.y + .09;
@@ -28766,23 +28451,25 @@ function Qw(e, t, a) {
         };
     }, u = e => {
         n.pos.copy(e.pos), n.heading = e.heading, n.speed = 0, n.topSpeed = 0, n.normal.copy(e.normal ?? new ra(0, 1, 0)).normalize(), 
-        n.onRoad = !0, Ww(s), c = 0, l = !1;
+        n.onRoad = !0, wallContact.reset(), l = !1;
         const t = new ra(Math.sin(n.heading), 0, Math.cos(n.heading)), a = f(t);
         a && d(a, 0, !0), i = n.pos.clone();
     };
     return u(t), {
         state: n,
         reset: u,
-        setArcadeBoost: e => {
-            c = pm(e, 0, 1);
+        isTouchingWall: () => wallContact.isTouching(),
+        moveTo: e => {
+            const topSpeed = n.topSpeed;
+            u(e), n.topSpeed = topSpeed;
         },
         consumeObstacleImpact: () => {
             const e = l;
             return l = !1, e;
         },
         update: (e, t) => {
-            const r = !0 === t.manualThrottle, o = n.pos.clone(), u = 82 + 16 * c;
-            n.speed += 48 * t.throttle * e, n.speed += 30 * c * e, n.speed -= 72 * t.brake * e, 
+            const r = !0 === t.manualThrottle, o = n.pos.clone(), u = 82;
+            n.speed += 48 * t.throttle * e, n.speed -= 72 * t.brake * e, 
             n.speed -= .42 * n.speed * e, !r && t.brake < .05 && n.speed < Xw && (n.speed = Math.min(Xw, n.speed + 24 * e)), 
             !r && n.speed > Xw && (n.speed = Math.max(Xw, n.speed - 18 * e)), n.speed = pm(n.speed, 0, u), 
             n.speed > n.topSpeed && (n.topSpeed = n.speed);
@@ -28794,35 +28481,21 @@ function Qw(e, t, a) {
             const p = .42 * new ra(0, -9.81, 0).addScaledVector(n.normal, 9.81 * n.normal.y).dot(b);
             n.speed = pm(n.speed + p * e, 0, u), n.speed > n.topSpeed && (n.topSpeed = n.speed), 
             n.pos.x += b.x * n.speed * driveScale * e, n.pos.z += b.z * n.speed * driveScale * e;
-            let m = f(b);
-            // Barcelona's GLB contains many vertical advertising, bridge and
-            // building faces mixed into non-road material groups.  They are
-            // useful as boundary candidates after the car leaves the driving
-            // surface, but treating all of them as live obstacles while the
-            // car is still on MOTOROLA_96 creates invisible walls on the main
-            // course.  Keep the regular boundary collision behaviour: only
-            // resolve an obstacle after the destination is outside the
-            // recognised road surface.  A fast step across a real barrier is
-            // still caught by sampleObstacleBetween below.
-            const activeTrackId = globalThis.__F1TI_TRACK_CONFIG__?.id, marinaBayWallCollision = "marina-bay" === activeTrackId, redBullRingWallCollision = "red-bull-ring" === activeTrackId, alwaysSweepFence = marinaBayWallCollision || redBullRingWallCollision;
-            if (a && (alwaysSweepFence || !m?.isRoad) && o.distanceToSquared(n.pos) > 1e-10) {
-                const spaWallCollision = "spa" === activeTrackId;
-                // Marina Bay cars and world motion are scaled to 0.4. Sweep a
-                // compact front footprint every frame so the nose cannot cross
-                // a wall while the car centre is still on the road.
-                const t = qw(o, n.pos, b, a, marinaBayWallCollision ? .34 : redBullRingWallCollision ? .58 : .82, marinaBayWallCollision ? .62 : redBullRingWallCollision ? .72 : 1, s);
-                t.corrected && (m = f(b)), t.impacted && (l = !0, n.speed *= spaWallCollision ? Math.max(.72, t.speedRetention) : t.speedRetention), 
-                spaWallCollision && t.corrected && Ww(s), t.scraping && !spaWallCollision && (n.speed = Math.min(n.speed, marinaBayWallCollision ? 45 / 3.6 : redBullRingWallCollision ? 52 / 3.6 : Jw), 
-                n.speed *= Math.exp(-1.8 * e));
-            }
+            let m = null;
+            wallContact.resolve(n, o, e) && (l = !0);
+            m = f(b);
+            // Beyond the edge of the ground model there is nothing to drive on.
+            m || (n.pos.x = o.x, n.pos.z = o.z, n.speed *= Math.exp(-6 * e), m = f(b));
             if (m) return d(m, e), i = n.pos.clone(), void (m.isRoad || (n.speed *= Math.exp(-.28 * e)));
             n.pos.y = i.y, n.normal.lerp(new ra(0, 1, 0), 1 - Math.exp(-3 * e)).normalize(), 
             n.speed *= Math.exp(-.9 * e), n.onRoad = !1;
         },
         coast: (e, t = .35) => {
+            const from = n.pos.clone();
             const a = new ra(Math.sin(n.heading), 0, Math.cos(n.heading));
             a.addScaledVector(n.normal, -a.dot(n.normal)), a.lengthSq() < 1e-5 && a.set(Math.sin(n.heading), 0, Math.cos(n.heading)), 
             a.normalize(), n.pos.x += a.x * n.speed * driveScale * e, n.pos.z += a.z * n.speed * driveScale * e;
+            wallContact.resolve(n, from, e);
             const r = f(a);
             r ? (d(r, e), i = n.pos.clone()) : n.pos.y = i.y, n.speed *= Math.exp(-t * e);
         }
@@ -29112,13 +28785,6 @@ function sM(e, t) {
     }, (e, i) => (t + i * n) % a);
 }
 
-function cM() {
-    const e = document.createElement("div");
-    e.className = "f1s-lion-arcade-hud", e.innerHTML = '\n    <span class="f1s-lion-arcade-hud__coin"><i></i><b>0</b></span>\n    <span class="f1s-lion-arcade-hud__boost">BOOST!</span>\n  ';
-    const t = document.createElement("style");
-    return t.dataset.lionArcadeStyle = "true", t.textContent = '\n    .f1s-lion-arcade-hud{position:fixed;left:clamp(18px,3vw,48px);top:clamp(90px,13vh,140px);\n      z-index:75;display:none;align-items:center;gap:14px;pointer-events:none;\n      font:900 clamp(19px,2.4vw,32px)/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;\n      color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.75)}\n    .f1s-lion-arcade-hud__coin{display:flex;align-items:center;gap:9px;padding:8px 14px;\n      border:2px solid rgba(255,224,92,.75);border-radius:999px;background:rgba(25,18,3,.58)}\n    .f1s-lion-arcade-hud__coin i{display:block;width:22px;height:22px;border-radius:50%;\n      background:radial-gradient(circle at 35% 28%,#fff7a8 0 10%,#ffd62e 28%,#ed9800 72%);\n      border:3px solid #fff18c;box-shadow:0 0 14px #ffc400}\n    .f1s-lion-arcade-hud__boost{opacity:0;transform:translateX(-10px) scale(.88);\n      color:#bffcff;font-style:italic;letter-spacing:.08em;\n      transition:opacity .12s ease,transform .12s ease}\n    .f1s-lion-arcade-hud[data-boosting="true"] .f1s-lion-arcade-hud__boost{\n      opacity:1;transform:translateX(0) scale(1)}\n  ', 
-    document.head.appendChild(t), document.body.appendChild(e), e;
-}
 
 function lM() {
     const e = [ -2.15, 0, 2.15 ].map(e => {
@@ -29130,188 +28796,6 @@ function lM() {
     return t.rotateX(Math.PI / 2), t.translate(0, .071, .03), t;
 }
 
-function dM(e) {
-    const t = new Es;
-    t.name = "lion-arcade-pickups", t.visible = !1, e.add(t);
-    const a = new Ol(.43, .43, .12, 16);
-    a.rotateZ(Math.PI / 2);
-    const n = new Dd({
-        color: 16761856,
-        emissive: 11033344,
-        emissiveIntensity: 1.25,
-        metalness: .72,
-        roughness: .22
-    }), i = new Ec(a, n, nM);
-    i.name = "lion-coins", i.instanceMatrix.setUsage(ft), i.frustumCulled = !1, t.add(i);
-    const r = new Ol(.21, .21, .145, 5);
-    r.rotateZ(Math.PI / 2);
-    const o = new Dd({
-        color: 16777065,
-        emissive: 16764672,
-        emissiveIntensity: 1.4,
-        metalness: .4,
-        roughness: .26
-    }), s = new Ec(r, o, nM);
-    s.name = "lion-coin-stars", s.instanceMatrix.setUsage(ft), s.frustumCulled = !1, 
-    t.add(s);
-    const c = new di(7.2, .1, 2.25), l = new Dd({
-        color: 474969,
-        emissive: 43480,
-        emissiveIntensity: 1.45,
-        metalness: .12,
-        roughness: .3
-    }), d = new Ec(c, l, 6);
-    d.name = "lion-boost-pads", d.instanceMatrix.setUsage(ft), d.frustumCulled = !1, 
-    t.add(d);
-    const f = lM(), u = new Cn({
-        color: 14286847,
-        transparent: !0,
-        opacity: .96,
-        toneMapped: !1
-    }), h = new Ec(f, u, 6);
-    h.name = "lion-boost-pad-arrows", h.instanceMatrix.setUsage(ft), h.frustumCulled = !1, 
-    h.renderOrder = 5, t.add(h);
-    const b = new Float32Array(384);
-    let p = 1369950974;
-    const m = () => (p = 1664525 * p + 1013904223 >>> 0, p / 4294967295);
-    for (let Q = 0; Q < 64; Q++) {
-        const e = m() * Math.PI * 2, t = .34 + 1.08 * m(), a = .38 + .86 * m(), n = 1.65, i = Math.cos(e), r = Math.sin(e), o = 6 * Q;
-        b[o] = i * t * n, b[o + 1] = r * t, b[o + 2] = -2.1, b[o + 3] = i * (t + a) * n, 
-        b[o + 4] = r * (t + a), b[o + 5] = -2.1;
-    }
-    const g = new Yn;
-    g.setAttribute("position", new Un(b, 3));
-    const F = new qc({
-        color: 14285823,
-        transparent: !0,
-        opacity: 0,
-        depthTest: !1,
-        depthWrite: !1,
-        blending: 2,
-        toneMapped: !1
-    }), _ = new rl(g, F);
-    _.name = "lion-camera-speed-lines", _.frustumCulled = !1, _.renderOrder = 1e3, _.visible = !1, 
-    e.add(_);
-    const y = new Float32Array(432), v = new Float32Array(432), x = new Float32Array(144), A = new Yn, k = new Un(y, 3), w = new Un(v, 3), M = new Un(x, 1);
-    k.setUsage(ft), w.setUsage(ft), M.setUsage(ft), A.setAttribute("position", k), A.setAttribute("color", w), 
-    A.setAttribute("aLife", M), A.setDrawRange(0, 0);
-    const S = new mi({
-        uniforms: {
-            uPixelRatio: {
-                value: Math.min(window.devicePixelRatio, 1.5)
-            }
-        },
-        vertexShader: "\n      attribute float aLife;\n      uniform float uPixelRatio;\n      varying vec3 vColor;\n      varying float vLife;\n      void main() {\n        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);\n        gl_Position = projectionMatrix * viewPosition;\n        gl_PointSize = (4.0 + aLife * 8.0) * uPixelRatio * clamp(12.0 / -viewPosition.z, 0.45, 1.4);\n        vColor = color;\n        vLife = aLife;\n      }\n    ",
-        fragmentShader: "\n      varying vec3 vColor;\n      varying float vLife;\n      void main() {\n        float distanceFromCenter = length(gl_PointCoord - vec2(0.5));\n        float disc = 1.0 - smoothstep(0.12, 0.5, distanceFromCenter);\n        float core = 1.0 - smoothstep(0.0, 0.18, distanceFromCenter);\n        float alpha = disc * smoothstep(0.0, 0.22, vLife);\n        if (alpha < 0.015) discard;\n        gl_FragColor = vec4(vColor * (1.0 + core * 1.8), alpha);\n      }\n    ",
-        transparent: !0,
-        depthWrite: !1,
-        blending: 2,
-        vertexColors: !0,
-        toneMapped: !1
-    }), T = new ul(A, S);
-    T.name = "lion-pickup-particles", T.frustumCulled = !1, T.renderOrder = 900, t.add(T);
-    const E = [], D = Math.floor(oM.length / 15), R = Array.from({
-        length: nM
-    }, (e, t) => (7 + Math.floor(t / 3) * D + t % 3 * 2) % oM.length), C = sM(6, 22), P = R.map((e, t) => {
-        const a = oM[e], n = new ra(a[3], a[4], a[5]).normalize(), i = new ra(-a[6], -a[7], -a[8]);
-        i.addScaledVector(n, -i.dot(n)).normalize();
-        const r = (new ra).crossVectors(n, i).normalize(), o = 1.45 * (t % 3 - 1);
-        return new ra(a[0], a[1] + 1.15, a[2]).addScaledVector(r, o);
-    }), I = C.map(e => {
-        const t = oM[e];
-        return new ra(t[0], t[1] + .12, t[2]);
-    }), j = C.map(e => {
-        const t = oM[e], a = new ra(t[3], t[4], t[5]).normalize(), n = new ra(-t[6], -t[7], -t[8]);
-        n.addScaledVector(a, -n.dot(a)).normalize();
-        const i = (new ra).crossVectors(a, n).normalize();
-        return (new ia).setFromRotationMatrix((new ja).makeBasis(i, a, n));
-    }), L = Array.from({
-        length: nM
-    }, () => !0), N = Array.from({
-        length: 6
-    }, () => 0), U = new ln, G = new ra(0, 0, 0), z = new ra(1, 1, 1), O = cM(), B = O.querySelector(".f1s-lion-arcade-hud__coin b");
-    let V = !1, H = 0, W = 0, Z = 0, q = 0;
-    const X = (e, t) => {
-        const a = t ? 30 : 15;
-        for (let n = 0; n < a && E.length < 144; n++) {
-            const a = m() * Math.PI * 2, i = (t ? 4.2 : 2.6) * (.55 + .75 * m()), r = (t ? .62 : .46) * (.78 + .44 * m());
-            E.push({
-                position: e.clone().add(new ra(0, t ? .5 : 0, 0)),
-                velocity: new ra(Math.cos(a) * i, 1.4 + m() * (t ? 4.8 : 3.3), Math.sin(a) * i),
-                color: new Tn(t && n % 3 != 0 ? 7927807 : 16766254),
-                life: r,
-                maxLife: r
-            });
-        }
-    }, Y = () => {
-        for (let e = 0; e < nM; e++) U.position.copy(P[e]), U.rotation.set(0, 2.8 * H + .43 * e, 0), 
-        U.scale.copy(L[e] ? z : G), U.updateMatrix(), i.setMatrixAt(e, U.matrix), s.setMatrixAt(e, U.matrix);
-        i.instanceMatrix.needsUpdate = !0, s.instanceMatrix.needsUpdate = !0;
-        for (let e = 0; e < 6; e++) {
-            const t = Mt.clamp(N[e] / 2.4, 0, 1), a = 1 + .035 * Math.sin(7 * H + e) * (1 - t);
-            U.position.copy(I[e]), U.quaternion.copy(j[e]), U.scale.set(a, .72 + .28 * (1 - t), a), 
-            U.updateMatrix(), d.setMatrixAt(e, U.matrix), h.setMatrixAt(e, U.matrix);
-        }
-        d.instanceMatrix.needsUpdate = !0, h.instanceMatrix.needsUpdate = !0;
-    }, J = e => {
-        for (let t = E.length - 1; t >= 0; t--) {
-            const a = E[t];
-            a.life -= e, a.life <= 0 ? E.splice(t, 1) : (a.velocity.y -= 9.2 * e, a.velocity.multiplyScalar(Math.exp(-1.7 * e)), 
-            a.position.addScaledVector(a.velocity, e));
-        }
-        for (let t = 0; t < E.length; t++) {
-            const e = E[t], a = 3 * t;
-            y[a] = e.position.x, y[a + 1] = e.position.y, y[a + 2] = e.position.z, v[a] = e.color.r, 
-            v[a + 1] = e.color.g, v[a + 2] = e.color.b, x[t] = e.life / e.maxLife;
-        }
-        A.setDrawRange(0, E.length), k.needsUpdate = !0, w.needsUpdate = !0, M.needsUpdate = !0;
-    };
-    return Y(), {
-        group: t,
-        setEnabled: e => {
-            V = e, t.visible = V, O.style.display = V ? "flex" : "none", V || (W = 0, Z = 0, 
-            _.visible = !1, F.opacity = 0, O.dataset.boosting = "false");
-        },
-        reset: () => {
-            L.fill(!0), N.fill(0), E.length = 0, A.setDrawRange(0, 0), W = 0, Z = 0, q = 0, 
-            B.textContent = "0", O.dataset.boosting = "false", F.opacity = 0, _.visible = !1;
-        },
-        update: (e, t, a, n, i) => {
-            H += e;
-            let r = !1, o = !1;
-            if (!V && 0 === E.length && 0 === Z) return {
-                boostStrength: 0,
-                boosting: !1,
-                coinCollected: r,
-                boostCollected: o
-            };
-            for (let l = 0; l < 6; l++) N[l] = Math.max(0, N[l] - e);
-            if (V && i) {
-                for (let e = 0; e < nM; e++) !L[e] || t.distanceToSquared(P[e]) > iM || (L[e] = !1, 
-                q++, r = !0, B.textContent = String(q), X(P[e], !1), q % 10 == 0 && (W = Math.max(W, 1.35)));
-                for (let e = 0; e < 6; e++) N[e] > 0 || t.distanceToSquared(I[e]) > 33.64 || (N[e] = 2.4, 
-                W = 3.2, o = !0, X(I[e], !0));
-            }
-            W = Math.max(0, W - e);
-            const s = V && W > 0 ? 1 : 0;
-            Z += (s - Z) * (1 - Math.exp(-e * (s > Z ? 9 : 4.5))), Z < .002 && (Z = 0);
-            const c = Z > .02;
-            return O.dataset.boosting = c ? "true" : "false", Y(), J(e), _.visible = V && c, 
-            F.opacity = Z * (.36 + .44 * n), _.position.copy(a.position), _.quaternion.copy(a.quaternion), 
-            _.scale.setScalar(.88 + .32 * Z), {
-                boostStrength: Z,
-                boosting: c,
-                coinCollected: r,
-                boostCollected: o
-            };
-        },
-        dispose: () => {
-            e.remove(t), e.remove(_), a.dispose(), n.dispose(), r.dispose(), o.dispose(), c.dispose(), 
-            l.dispose(), f.dispose(), u.dispose(), g.dispose(), F.dispose(), A.dispose(), S.dispose(), 
-            document.querySelector('style[data-lion-arcade-style="true"]')?.remove(), O.remove();
-        }
-    };
-}
 
 const fM = 2.12, uM = 4.3, hM = 144, bM = 112, pM = -1e4;
 
@@ -30069,7 +29553,7 @@ function _S(e) {
     });
 }
 
-function yS(e, t, a, trackGround = null, playerState = null) {
+function yS(e, t, a, trackGround = null, playerState = null, walls = null) {
     const n = PM.length, carSize = trackCarScale(), roadUsers = playerState ? [ ...e, playerState ] : e;
     for (let i = 0; i < e.length; i++) {
         const r = e[i], o = t[i];
@@ -30115,6 +29599,10 @@ function yS(e, t, a, trackGround = null, playerState = null) {
             groundHit?.isRoad && (targetY = groundHit.point.y + .09, r.normal.copy(groundHit.normal).normalize());
         }
         alignedTrackAi || r.normal.set(0, 1, 0);
+        if (walls) {
+            const { position } = walls.sweep({ x: centerX, z: centerZ }, { x: targetX, z: targetZ }, Math.atan2(h, b), centerY);
+            targetX = position.x, targetZ = position.z;
+        }
         r.pos.set(targetX, targetY, targetZ), 
         r.heading = alignedTrackAi ? (() => {
             const e = PM[(o.routeIndex - 2 + n) % n], t = PM[(o.routeIndex + 3) % n];
@@ -30299,11 +29787,10 @@ function wS(e) {
         groundSinkM: .06
     };
     for (const e of rivalCars(gb(), YM.length - 1)) Dw({ url: e.rivalUrl, isRigged: !0 }, opponentFit).catch(() => {});
-    let A = QM() ?? gb(), k = Yg();
-    const w = () => "fun" === k, M = () => w() && "lion" === A;
+    let A = QM() ?? gb();
     let S = null, T = null, E = !1, D = !1, R = "default";
     const C = (e, t = .48) => {
-        R = e, S?.setBgmTrack(e, t), j?.isSpeaking() || S?.setBgmVolume(EM(e), t);
+        R = e, S?.setBgmTrack(e, t), S?.setBgmVolume(EM(e), t);
     };
     new URLSearchParams(window.location.search).has("audioProbe") && (globalThis.__F1TI_AUDIO_PROBE__ = () => ({
         requested: R,
@@ -30314,22 +29801,9 @@ function wS(e) {
         visualScale: 1,
         carId: A
     });
-    P.setArcadeMode(w());
-    const I = dM(r.scene), j = mw({
-        volume: 1,
-        onSpeakingChange: e => {
-            S?.setBgmVolume(e ? TM : EM(R), e ? .055 : .28);
-        }
-    }), L = MM(), N = xM(r.scene, r.camera);
-    let U = 0;
-    I.setEnabled(!1), j.setEnabled(M()), L.setEnabled(M()), M() && j.preload(), yb(e => {
-        k = Yg(), P.setArcadeMode(w());
-        const t = w() && "lion" === e;
-        j.setEnabled(t), L.setEnabled(t), t && j.preload(), C(w() ? "lion-race" : "default");
-    }), _b(e => {
-        A = e, k = Yg(), P.setArcadeMode(w()), C(w() ? "lion-race" : "default"), P.setCarModel(e), 
-        j.setEnabled(M()), L.setEnabled(M()), M() && (j.preload(), j.play("select", !0)), 
-        w() || (I.setEnabled(!1), U = 0, r.setArcadeBoost(0));
+    const N = xM(r.scene, r.camera);
+    _b(e => {
+        A = e, P.setCarModel(e);
     });
     const G = P.group.scale.clone();
     const tunerDefaultCarScale = {
@@ -30352,7 +29826,16 @@ function wS(e) {
         position: null
     };
     z.add(O.group), r.scene.add(z);
-    const racingLineLoad = loadRacingLine(currentTrackId()), contacts = createContactSolver(), cameraNormal = new ra(0, 1, 0);
+    let walls = null, rescue = null;
+    // A car wedged between walls goes back to the racing line, standing still.
+    const rescueCar = (dt, input) => {
+        const place = rescue.update(B.state, { isTouching: B.isTouchingWall(), throttle: input.throttle, brake: input.brake }, dt);
+        if (!place) return;
+        const ground = trackGround.sampleGroundAt(place.x, place.z, place.y);
+        ground && (B.moveTo({ pos: ground.point.clone().setY(ground.point.y + .09), heading: place.heading, normal: ground.normal }), 
+        cameraNormal.copy(B.state.normal));
+    };
+    const racingLineLoad = loadRacingLine(currentTrackId()), wallsLoad = loadWalls(currentTrackId()), contacts = createContactSolver(), cameraNormal = new ra(0, 1, 0);
     let raceRecord = null;
     const cameraFollow = createCameraFollow();
     let B = null, V = "third", H = "chase", W = 0;
@@ -30440,7 +29923,7 @@ function wS(e) {
     });
     const je = () => {
         D = !0, wk(), S ? mayStartSong && (E = !0, S.start()) : S ? Promise.resolve(S) : T || (wk(), T = Nk().then(e => (S = e, 
-        e.setBgmTrack(R, .05), e.setBgmVolume(j.isSpeaking() ? TM : EM(R), .05), D && !E && mayStartSong && (E = !0, 
+        e.setBgmTrack(R, .05), e.setBgmVolume(EM(R), .05), D && !E && mayStartSong && (E = !0, 
         e.start()), e)).catch(e => (console.warn("[F1S] GLB audio rig init failed:", e), 
         T = null, null)));
     };
@@ -30478,8 +29961,7 @@ function wS(e) {
             drs: !0,
             manualThrottle: !0
         } : o;
-        B.setArcadeBoost(w() ? U : 0), de && (t ? Re(e) : B.update(e, s)), B.consumeObstacleImpact() && de && !ge && (raceRecord.hitWall(), w() && (Dk(), 
-        M() && j.play("hit"))), de && !ge && ye(e);
+        de && (t ? Re(e) : B.update(e, s)), B.consumeObstacleImpact() && de && !ge && (raceRecord.hitWall(), Dk()), de && !ge && (rescueCar(e, s), ye(e));
         const l = N.update(e);
         if (txPlacePlayerVisual(B.state), xS(z, B.state.pos, B.state.heading, B.state.normal), 
         Pe(), N.isAwaitingContinue()) return Me || (Me = !0), void (a - we >= 1e3 / 12 && (we = a, 
@@ -30487,7 +29969,7 @@ function wS(e) {
         Me && !N.isActive() && (Me = !1, we = 0);
         const f = Math.min(1, B.state.speed / 82), u = l.active ? l.steer : t ? Ee : n.steer;
         if (P.update(e, f, u), updateDashboard(e, frameMs, s), O.update(e, f, u), S?.setEngine(s.throttle, f), xe?.group.visible && xe.update(B.state.speed, .001 * performance.now(), B.state.pos, B.state.heading, P.group.scale.x), 
-        !de || fe || ge || (yS(ie, re, e, trackGround, B.state), contacts.resolve(B.state, ie, e, trackCarScale()) > 0 && (raceRecord.hitCar(), Dk(), M() && j.play("hit")), 
+        !de || fe || ge || (yS(ie, re, e, trackGround, B.state, walls), contacts.resolve(B.state, ie, e, trackCarScale()) > 0 && (raceRecord.hitCar(), Dk()), 
         txPlacePlayerVisual(B.state), xS(z, B.state.pos, B.state.heading, B.state.normal), raceRecord.update(e, {
             x: B.state.pos.x,
             z: B.state.pos.z,
@@ -30521,11 +30003,7 @@ function wS(e) {
                 W = Math.max(0, W - e);
             }
         }
-        const h = I.update(e, B.state.pos, r.camera, f, de && !fe && !ge);
-        U = w() ? h.boostStrength : 0, r.setArcadeBoost(U), U > .025 && P.emitSpeedTrail(U), 
-        h.coinCollected && (Sk(.82, .015, 980, 0, .045, .13, 1, 1.8, 42, 0, 310, .035), 
-        M() && (j.play("coin"), L.show("coin"))), h.boostCollected && (Sk(.72, .025, 145, .015, .24, .42, 3, 1.3, 390, -18, 0, 0, 0, .22), 
-        M() && (j.play("boost"), L.show("boost"))), fe || ve?.update(B.state.pos), r.updateShadowFollow(B.state.pos), 
+        fe || ve?.update(B.state.pos), r.updateShadowFollow(B.state.pos), 
         ke += e, !fe && ke >= .08 && (ke = 0, ce?.update({
             player: {
                 x: B.state.pos.x,
@@ -30577,12 +30055,12 @@ function wS(e) {
         const a = cS(Z, "player");
         Xx(x.group, 5, a);
         if ("yas-marina" === globalThis.__F1TI_TRACK_CONFIG__?.id) {
-            const yasMarinaDeletedObjectNames = new Set([ "Object_101", "Object_128", "Object_121", "Object_112", "Object_104", "Object_125", "Object_102", "Object_113" ]);
+            const yasMarinaDeletedObjectNames = new Set([ "Object_101", "Object_128", "Object_121", "Object_122", "Object_112", "Object_104", "Object_125", "Object_102", "Object_113" ]);
             let yasMarinaDeletedObjectCount = 0;
             x.group.traverse(e => {
                 yasMarinaDeletedObjectNames.has(e.name) && (e.visible = !1, e.userData.f1tiDirectDeleted = !0, 
                 yasMarinaDeletedObjectCount++);
-            }), console.info(`[F1S] directly removed Yas Marina objects: ${yasMarinaDeletedObjectCount}/8`);
+            }), console.info(`[F1S] directly removed Yas Marina objects: ${yasMarinaDeletedObjectCount}/9`);
         }
         const deferredYasRoadObjectCleanup = "yas-marina" === globalThis.__F1TI_TRACK_CONFIG__?.id && !vA() ? () => {
             // Remove the two disconnected RCP podium/gantry components that
@@ -30663,10 +30141,9 @@ function wS(e) {
         console.log(`[F1S] track render optimization: ${o.chunkCount} chunks, ${o.hiddenOriginals} originals hidden`), 
         ve = useShanghaiVisualChunks ? oA(x.group) : null, p(`${S0()} GLB 主游戏\n正在准备地面采样...`, 84);
         try {
-            const redBullRingStableSurface = "red-bull-ring" === globalThis.__F1TI_TRACK_CONFIG__?.id;
             _ = await _A(x, {
-            cellSize: redBullRingStableSurface ? 6 : 4,
-                timeBudgetMs: redBullRingStableSurface ? 12e3 : 2600,
+            cellSize: 4,
+                timeBudgetMs: 2600,
                 onProgress: e => p(`${S0()} GLB 主游戏\n地面采样 ${Math.round(100 * e)}%`, 84 + 14 * e)
             });
         } catch (Le) {
@@ -30679,7 +30156,7 @@ function wS(e) {
         const autoGrid = preserveYasSavedGrid || hasFixedTrackGrid ? null : txAutoGrid(x.group, globalThis.__F1TI_TRACK_CONFIG__);
         autoGrid && (Z.splice(0, Z.length, ...autoGrid), globalThis.__F1TI_TRACK_CONFIG__.grid = autoGrid);
         let v = vS(_, Z);
-        txProjectTrackRouteToGround(_), _ = txRedBullRingTurnTwoGround(_), trackGround = _, deferredYasRoadObjectCleanup?.(), Ae = gA(x), xe = aM(r.scene), drawnLine && !routeDragMode && (xe = showRacingLine(xe, drawnLine)), raceRecord = createRaceRecord(drawnLine ?? lineFromRoute()), B = Qw(_, v, Ae), tunerOrbit.target.copy(v.pos), ve?.update(v.pos, !0), txPlacePlayerVisual(B.state), 
+        txProjectTrackRouteToGround(_), deferredYasRoadObjectCleanup?.(), walls = createWalls(await wallsLoad, trackCarScale()), Ae = createSightCheck(walls, ra), xe = aM(r.scene), drawnLine && !routeDragMode && (xe = showRacingLine(xe, drawnLine)), raceRecord = createRaceRecord(drawnLine ?? lineFromRoute()), rescue = createRescue((drawnLine ?? lineFromRoute()).points, trackCarScale()), B = Qw(_, v, walls), tunerOrbit.target.copy(v.pos), ve?.update(v.pos, !0), txPlacePlayerVisual(B.state), 
         xS(z, B.state.pos, B.state.heading, B.state.normal), Pe();
         const tunerCars = () => Z.map(e => ({
             id: e.id,
@@ -30848,7 +30325,7 @@ function wS(e) {
             dragCarToScreen: tunerDragSelected,
             dragSelectedCarToScreen: tunerDragSelected,
             pause: () => {
-                de = !1, fe = !1, I.setEnabled(!1), U = 0, B?.setArcadeBoost(0), r.setArcadeBoost(0);
+                de = !1, fe = !1;
             }
         }, new URLSearchParams(window.location.search).has("trackTuner") && (m(), c.hide(), l?.hide(), 
         d?.setVisible(!1)), window.dispatchEvent(new CustomEvent("f1ti:track-tuner-ready", {
@@ -30856,8 +30333,7 @@ function wS(e) {
         }));
         const T = () => {
             B && (N.cancel(), B.reset(v), cameraNormal.copy(B.state.normal), contacts.reset(), raceRecord.reset(), dashboardData.position = null, De(v.pos), he = 0, be = !1, pe = 0, me = Ce(v.pos), 
-            ge = !1, Fe = !1, I.reset(), j.resetRace(), L.resetRace(), U = 0, B.setArcadeBoost(0), 
-            r.setArcadeBoost(0), k = Yg(), P.setArcadeMode(w()), C(w() ? "lion-race" : "default", .42), 
+            ge = !1, Fe = !1, C("default", .42), 
             txPlacePlayerVisual(B.state), xS(z, B.state.pos, B.state.heading, B.state.normal), 
             Pe(), ie = FS(Z, _), re = _S(ie), oe = new Map(Z.filter(e => "player" !== e.id).map((e, t) => [ e.id, ie[t] ])), 
             se?.update(ie), ce?.resetTrail(), r.updateShadowFollow(B.state.pos), AS(r.camera, B.state.pos, B.state.heading, B.state.normal, cameraFollow.settings(ne, P.group.scale.x), A, 0, Ae));
@@ -30869,7 +30345,7 @@ function wS(e) {
                 speedKmh: 0,
                 lapMs: 0,
                 mode: "keyboard"
-            }), de = !1, fe = !0, k = Yg(), P.setArcadeMode(w()), I.setEnabled(w());
+            }), de = !1, fe = !0;
             const e = {
                 group: new Es,
                 setLitCount: e => {},
@@ -30879,15 +30355,14 @@ function wS(e) {
             u.light(0), le = bm(e, e => {
                 Tk(), navigator.vibrate && navigator.vibrate(60 + 20 * e), u.light(e);
             }, () => {
-                se?.showStandIns(), Ek(), M() && (j.play("start", !0), L.show("start")), navigator.vibrate && navigator.vibrate([ 0, 200, 50, 100, 30, 150 ]), 
+                se?.showStandIns(), Ek(), navigator.vibrate && navigator.vibrate([ 0, 200, 50, 100, 30, 150 ]), 
                 fe = !1, de = !0, ue = performance.now(), he = 0, be = !1, pe = 0, me = Ce(B?.state.pos ?? v.pos), 
                 ge = !1, Fe = !1, u.go(), d?.recenter();
             });
         };
         if (_e = () => {
             if (!B || ge || Fe) return;
-            ge = !0, de = !1, fe = !1, I.setEnabled(!1), U = 0, B.setArcadeBoost(0), r.setArcadeBoost(0), 
-            w() && C("lion-finish", .58), c.hide(), l?.hide(), d?.setVisible(!1);
+            ge = !0, de = !1, fe = !1, c.hide(), l?.hide(), d?.setVisible(!1);
             const e = Math.max(0, performance.now() - ue), t = 3.6 * B.state.topSpeed;
             u.hide();
             const {measured, marks: n} = raceRecord.finish(e / 1e3, t), isPersonalBest = saveBestLap(currentTrackId(), e), a = {
@@ -30901,7 +30376,7 @@ function wS(e) {
             console.info("[F1S] race record", measured, n);
             (async () => {
                 if (Rk(), "spa" === globalThis.__F1TI_TRACK_CONFIG__?.id) {
-                    Ck(), M() && (j.play("finish", !0), L.show("finish")), navigator.vibrate && navigator.vibrate([ 80, 45, 120 ]);
+                    Ck(), navigator.vibrate && navigator.vibrate([ 80, 45, 120 ]);
                 } else {
                     await N.play(B.state, {
                         carId: A,
@@ -30910,7 +30385,7 @@ function wS(e) {
                             Sk(1, 0, 2e3, 0, .3, .5, 3, 2), navigator.vibrate && navigator.vibrate([ 35, 30, 70 ]);
                         },
                         onHero: () => {
-                            Ck(), M() && (j.play("finish", !0), L.show("finish")), navigator.vibrate && navigator.vibrate([ 80, 45, 120 ]);
+                            Ck(), navigator.vibrate && navigator.vibrate([ 80, 45, 120 ]);
                         },
                         onContinue: () => {
                             Ck();
@@ -30938,7 +30413,7 @@ function wS(e) {
             if (!B) return;
             he += B.state.speed * e;
             const t = B.state.pos.x - jM, a = B.state.pos.z - LM, n = Ce(B.state.pos), i = Math.abs(t * UM - a * NM), r = GM[pe];
-            r && Math.hypot(B.state.pos.x - r.x, B.state.pos.z - r.z) <= 28 && (pe++, M() && (1 === pe ? j.play("midRace") : 2 === pe ? j.play("halfway") : pe === GM.length && j.play("sprint", !0)));
+            r && Math.hypot(B.state.pos.x - r.x, B.state.pos.z - r.z) <= 28 && pe++;
             const finishConfig = globalThis.__F1TI_TRACK_CONFIG__?.finishLine, minTravelDistance = Number(finishConfig?.minTravelDistance) || ("spa" === globalThis.__F1TI_TRACK_CONFIG__?.id ? 5200 : 3500), finishHalfWidth = Number(finishConfig?.halfWidth) || 18;
             !be && pe === GM.length && he >= minTravelDistance && (be = !0);
             const o = be && me > 0 && n <= 0 && i <= finishHalfWidth;
@@ -30996,7 +30471,11 @@ function wS(e) {
         glazeBridges(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
         new URLSearchParams(window.location.search).has("plainLight") || addBakedLight(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id, isEvening() ? { grainDepth: EVENING.grain } : void 0);
         isEvening() && !v.nightMode && !v.precipitation && addSunShadow(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id, Au);
+        const strays = removeStrays(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id, { points: (drawnLine ?? lineFromRoute()).points, size: trackCarScale() });
+        strays > 0 && console.info(`[F1S] things taken off the road: ${strays}`);
+        closeGroundGaps(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id, { points: (drawnLine ?? lineFromRoute()).points, size: trackCarScale() });
         new URLSearchParams(window.location.search).has("plainGround") || addGroundDetail(COCKPIT_CLASSES, x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
+        finishScenery(x.group, globalThis.__F1TI_TRACK_CONFIG__?.id);
         const trackDetailReady = x.loadDetail().catch(e => (console.warn("[F1S] track detail skipped:", e), 
         null));
         const attachTrackDetail = async () => {
@@ -31041,7 +30520,7 @@ function wS(e) {
         F && (() => {
             const e = F;
             F = null, s.hide(), g(e);
-        })(), S?.setBgmVolume(j.isSpeaking() ? TM : EM(R), .05), 
+        })(), S?.setBgmVolume(EM(R), .05), 
         (q || Y || Q || $ || te) && (de = !1, m(), c.show()), $ && (Ie("cockpit", !1), ee = !0, 
         de = !1, E(), T(), Pe(), await O.ready.catch(e => {
             console.warn("[F1S] first person cockpit failed:", e);
