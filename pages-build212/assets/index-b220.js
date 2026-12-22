@@ -7,12 +7,12 @@ import { closeGroundGaps, finishScenery, removeStrays } from "./scenery-b219.js"
 import { createContactShadow, finishCar, finishTrack, GRADE, groundedSky, layDecals, mendFaces } from "./scene-look-b216.js";
 import { CAMERA_VIEWS, createCameraFollow } from "./race-camera-b216.js";
 import { createWordmark } from "./wordmark-b215.js";
-import { createIntroFilm } from "./intro-film-b215.js";
+import { createIntroFilm } from "./intro-film-b220.js";
 import { filmArrived } from "./home-film-b218.js";
-import { matchStyle } from "./driver-match-b214.js";
-import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b219.js";
+import { rankPersonas } from "./personas-b220.js";
+import { createRacingLine, loadRacingLine, targetSpeeds } from "./racing-line-b220.js";
 import { createSightCheck, createWallContact, createRescue, createWalls, loadWalls } from "./walls-b219.js";
-import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b219.js";
+import { createRaceRecord, readBestLap, saveBestLap } from "./race-record-b220.js";
 import { createContactSolver, movePassOffset, planTraffic } from "./traffic-b214.js";
 import { createRideHeight, fitRideSurface, PROBE_LENGTH_M, PROBE_WIDTH_M } from "./ride-height-b214.js";
 import { CARS_2026, findWheelRigs, RIGGED, rivalCars, rollWheels } from "./cars-2026-b214.js";
@@ -22,10 +22,12 @@ import { attachCockpit } from './cockpit-b214.js';
 import { createDriverView } from './driver-view-b214.js';
 import { createRearLights } from './rear-lights-b213.js';
 import { createCarTelemetry } from './car-telemetry-b213.js';
-import { createViewSwitcher } from "./view-switcher-b214.js";
+import { createViewSwitcher } from "./view-switcher-b220.js";
 import { GARAGE_CSS } from "./garage-style-b219.js";
-import { backButton, createGuide, createLoadingScreen, createRaceHud, createRaceMenu, createStartLights } from "./screens-b219.js";
-import { createDriverCard, createFinishOverlay, createRaceSummary } from "./result-screens-b219.js";
+import { backButton, languageSwitch, createGuide, createLoadingScreen, createRaceHud, createRaceMenu, createStartLights } from "./screens-b220.js";
+import { createDriverCard, createFinishOverlay, createRaceSummary } from "./result-screens-b220.js";
+
+const { translate: translateText } = globalThis.__F1TI_LANGUAGE__;
 
 var e = Object.defineProperty, t = (t, a, n) => a in t ? e(t, a, {
     enumerable: !0,
@@ -14140,7 +14142,7 @@ class Zf extends pt {
 function qf(e, t = 3e3) {
     try {
         const a = document.createElement("div");
-        a.className = "f1s-toast", a.textContent = e, document.body.appendChild(a), setTimeout(() => {
+        a.className = "f1s-toast", a.textContent = translateText(e), document.body.appendChild(a), setTimeout(() => {
             a.remove();
         }, t);
     } catch (a) {
@@ -20128,17 +20130,17 @@ function Ym(e) {
             e.removeEventListener("pointerdown", i), e.removeEventListener("pointerup", o), 
             e.removeEventListener("pointercancel", o), e.removeEventListener("lostpointercapture", o);
         });
-    }, s = Xm("f1s-mobile-controls__pedal f1s-mobile-controls__brake", "刹车");
-    s.dataset.label = "刹车", o(s, e => {
+    }, s = Xm("f1s-mobile-controls__pedal f1s-mobile-controls__brake", translateText("刹车"));
+    s.dataset.label = translateText("刹车"), o(s, e => {
         i = e;
     });
-    const c = Xm("f1s-mobile-controls__pedal f1s-mobile-controls__throttle", "油门");
-    if (c.dataset.label = "油门", o(c, e => {
+    const c = Xm("f1s-mobile-controls__pedal f1s-mobile-controls__throttle", translateText("油门"));
+    if (c.dataset.label = translateText("油门"), o(c, e => {
         n = e;
     }), t.append(s, c), "touch" === e) {
         const e = document.createElement("div");
         e.className = "f1s-mobile-controls__steering";
-        const n = Xm("f1s-mobile-controls__steer", "向左转向"), i = Xm("f1s-mobile-controls__steer", "向右转向");
+        const n = Xm("f1s-mobile-controls__steer", translateText("向左转向")), i = Xm("f1s-mobile-controls__steer", translateText("向右转向"));
         n.textContent = "‹", i.textContent = "›";
         let r = 0, s = 0;
         const c = () => {
@@ -20153,7 +20155,7 @@ function Ym(e) {
     if ("joystick" === e) {
         const e = document.createElement("div");
         e.className = "f1s-mobile-controls__joystick", e.setAttribute("role", "slider"), 
-        e.setAttribute("aria-label", "转向摇杆"), e.setAttribute("aria-valuemin", "-1"), e.setAttribute("aria-valuemax", "1");
+        e.setAttribute("aria-label", translateText("转向摇杆")), e.setAttribute("aria-valuemin", "-1"), e.setAttribute("aria-valuemax", "1");
         const n = document.createElement("div");
         n.className = "f1s-mobile-controls__joystick-knob", e.appendChild(n);
         let i = null;
@@ -20357,7 +20359,7 @@ class tg {
     }
 }
 
-const ig = (onClick, label = "返回上一页") => backButton(label, onClick);
+const ig = (onClick, label = "返回上一页") => backButton(translateText(label), onClick);
 
 const fg = () => {
     try {
@@ -20382,7 +20384,7 @@ const pg = "" + new URL("home-b217.mp4", import.meta.url).href;
 
 function Fg(e) {
     const t = document.createElement("section");
-    t.className = "f1s-home", t.setAttribute("aria-label", "Formula TI 主菜单");
+    t.className = "f1s-home";
     const a = document.createElement("video");
     a.className = "f1s-home__background", a.poster = "" + new URL("home-poster-b215.webp", import.meta.url).href, a.src = pg, a.autoplay = !0, a.muted = !0, a.defaultMuted = !0, 
     a.loop = !0, a.playsInline = !0, a.preload = "auto", a.setAttribute("playsinline", ""), 
@@ -20392,20 +20394,24 @@ function Fg(e) {
     const i = document.createElement("div");
     i.className = "f1s-home__footer";
     const r = document.createElement("button");
-    r.className = "f1s-primary f1s-home__start", r.type = "button", r.textContent = "开始游戏", i.append(createWordmark(), r), 
-    t.append(a, n, i), document.body.appendChild(t), document.body.classList.add("f1s-home-active"), a.play().catch(() => {});
+    r.className = "f1s-primary f1s-home__start", r.type = "button", i.append(createWordmark(), r);
+    let startLabel = "开始游戏";
+    const writeHome = (label = startLabel) => {
+        startLabel = label, r.textContent = translateText(label), t.setAttribute("aria-label", translateText("Formula TI 主菜单"));
+    };
+    writeHome(), t.append(a, n, languageSwitch(() => writeHome()), i), document.body.appendChild(t), document.body.classList.add("f1s-home-active"), a.play().catch(() => {});
     let o = !1, s = !1;
     const c = window.matchMedia("(prefers-reduced-motion: reduce)").matches, l = () => {
         o || (o = !0, a.pause(), a.removeAttribute("src"), a.load(), document.body.classList.remove("f1s-home-active"), 
         t.remove());
     };
     return r.addEventListener("click", () => {
-        s || (s = !0, r.disabled = !0, r.textContent = "加载中", t.classList.add("f1s-home--launching"), 
+        s || (s = !0, r.disabled = !0, writeHome("加载中"), t.classList.add("f1s-home--launching"), 
         Promise.resolve().then(e).then(() => {
             t.classList.add("f1s-home--leaving"), window.setTimeout(l, c ? 0 : 300);
         }).catch(e => {
             console.warn("[F1S] background game preparation failed:", e), s = !1, r.disabled = !1, 
-            r.textContent = "重试", t.classList.remove("f1s-home--launching");
+            writeHome("重试"), t.classList.remove("f1s-home--launching");
         }));
     }), {
         filmArrived: filmArrived(a, r),
@@ -21075,8 +21081,8 @@ function nF(e, t) {
     const a = new URLSearchParams(window.location.search), n = a.has("specialLiveryCapture"), i = Mt.clamp(Number(a.get("captureYaw") ?? 0), -18, 18), r = Mt.clamp(Number(a.get("capturePitch") ?? 8), 3, 18), o = window.matchMedia("(pointer: coarse)").matches;
     let c = $g(), l = Math.max(0, c.findIndex(e => e.id === gb()));
     const d = document.createElement("section");
-    d.className = "f1s-garage", d.classList.toggle("f1s-garage--capture", n), d.setAttribute("aria-label", "赛车车库"), 
-    d.innerHTML = '\n    <div class="f1s-garage__topline"></div>\n    <div class="f1s-garage__heading">选择赛车</div>\n    <div class="f1s-garage__identity" aria-live="polite">\n      <div>\n        <div class="f1s-garage__team"></div>\n        <div class="f1s-garage__name"></div>\n        <div class="f1s-garage__model"></div>\n      </div>\n    </div>\n    <button class="f1s-garage__arrow f1s-garage__arrow--prev" type="button" aria-label="上一辆赛车" title="上一辆赛车"><span>‹</span></button>\n    <button class="f1s-garage__arrow f1s-garage__arrow--next" type="button" aria-label="下一辆赛车" title="下一辆赛车"><span>›</span></button>\n    <div class="f1s-garage__liveries f1s-garage__colors" aria-label="车身配色" hidden></div>\n    <div class="f1s-garage__liveries" aria-label="涂装方案" hidden></div>\n    <div class="f1s-garage__diy" hidden>\n      <input class="f1s-garage__logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>\n      <button class="f1s-garage__upload" type="button">上传涂装图片</button>\n      <button class="f1s-garage__clear-logo" type="button">清除</button>\n      <img class="f1s-garage__logo-preview" alt="涂装图片预览" hidden>\n      <span class="f1s-garage__logo-status" aria-live="polite"></span>\n    </div>\n    <div class="f1s-garage__footer">\n      <div class="f1s-garage__count"></div>\n      <button class="f1s-primary f1s-garage__continue" type="button">确认赛车</button>\n    </div>\n  ', 
+    d.className = "f1s-garage", d.classList.toggle("f1s-garage--capture", n), d.setAttribute("aria-label", translateText("赛车车库")), 
+    d.innerHTML = '\n    <div class="f1s-garage__topline"></div>\n    <div class="f1s-garage__heading">' + translateText("选择赛车") + '</div>\n    <div class="f1s-garage__identity" aria-live="polite">\n      <div>\n        <div class="f1s-garage__team"></div>\n        <div class="f1s-garage__name"></div>\n        <div class="f1s-garage__model"></div>\n      </div>\n    </div>\n    <button class="f1s-garage__arrow f1s-garage__arrow--prev" type="button" aria-label="' + translateText("上一辆赛车") + '" title="' + translateText("上一辆赛车") + '"><span>‹</span></button>\n    <button class="f1s-garage__arrow f1s-garage__arrow--next" type="button" aria-label="' + translateText("下一辆赛车") + '" title="' + translateText("下一辆赛车") + '"><span>›</span></button>\n    <div class="f1s-garage__liveries f1s-garage__colors" aria-label="' + translateText("车身配色") + '" hidden></div>\n    <div class="f1s-garage__liveries" aria-label="' + translateText("涂装方案") + '" hidden></div>\n    <div class="f1s-garage__diy" hidden>\n      <input class="f1s-garage__logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>\n      <button class="f1s-garage__upload" type="button">' + translateText("上传涂装图片") + '</button>\n      <button class="f1s-garage__clear-logo" type="button">' + translateText("清除") + '</button>\n      <img class="f1s-garage__logo-preview" alt="' + translateText("涂装图片预览") + '" hidden>\n      <span class="f1s-garage__logo-status" aria-live="polite"></span>\n    </div>\n    <div class="f1s-garage__footer">\n      <div class="f1s-garage__count"></div>\n      <button class="f1s-primary f1s-garage__continue" type="button">' + translateText("确认赛车") + '</button>\n    </div>\n  ', 
     document.body.appendChild(d), document.body.classList.add("f1s-garage-active");
     const f = document.createElement("div");
     f.className = "f1s-garage__canvas", d.prepend(f);
@@ -21146,7 +21152,7 @@ function nF(e, t) {
         });
         return P.set(e.id, n), n;
     }, z = d.querySelector(".f1s-garage__team"), O = d.querySelector(".f1s-garage__name"), B = d.querySelector(".f1s-garage__model"), V = d.querySelector(".f1s-garage__count"), H = d.querySelector(".f1s-garage__colors"), W = d.querySelector(".f1s-garage__liveries:not(.f1s-garage__colors)"), Z = d.querySelector(".f1s-garage__diy"), q = d.querySelector(".f1s-garage__logo-input"), X = d.querySelector(".f1s-garage__upload"), Y = d.querySelector(".f1s-garage__clear-logo"), J = d.querySelector(".f1s-garage__logo-status"), Q = d.querySelector(".f1s-garage__logo-preview"), K = eu();
-    K && (Q.src = K, Q.hidden = !1), J.textContent = K ? "涂装已应用" : "PNG / JPG / WebP";
+    K && (Q.src = K, Q.hidden = !1), J.textContent = K ? translateText("涂装已应用") : "PNG / JPG / WebP";
     let $ = Gb();
     const ee = new Map, te = () => {
         for (const [e, t] of ee) {
@@ -21156,13 +21162,13 @@ function nF(e, t) {
     };
     for (const ve of Ub) {
         const e = document.createElement("button");
-        e.className = "f1s-garage__livery", e.type = "button", e.setAttribute("aria-label", `使用${ve.name}`), 
+        e.className = "f1s-garage__livery", e.type = "button", e.setAttribute("aria-label", translateText("使用{name}", { name: translateText(ve.name) })), 
         e.style.setProperty("--livery-primary", ve.hex), e.style.setProperty("--livery-accent-a", ve.hex), 
         e.style.setProperty("--livery-accent-b", ve.hex);
         const t = document.createElement("span");
         t.className = "f1s-garage__livery-swatch";
         const a = document.createElement("span");
-        a.className = "f1s-garage__livery-name", a.textContent = ve.name, e.append(t, a), 
+        a.className = "f1s-garage__livery-name", a.textContent = translateText(ve.name), e.append(t, a), 
         e.addEventListener("click", () => {
             $ = ve.hex, zb(ve.hex);
             const e = C.get("creator");
@@ -21179,13 +21185,13 @@ function nF(e, t) {
     };
     for (const ve of Bb) {
         const e = document.createElement("button");
-        e.className = "f1s-garage__livery", e.type = "button", e.setAttribute("aria-label", `使用${ve.name}配色`), 
+        e.className = "f1s-garage__livery", e.type = "button", e.setAttribute("aria-label", translateText("使用{name}配色", { name: translateText(ve.name) })), 
         e.style.setProperty("--livery-primary", ve.primary ?? "#57068c"), e.style.setProperty("--livery-accent-a", ve.accentA ?? "#57068c"), 
         e.style.setProperty("--livery-accent-b", ve.accentB ?? "#57068c");
         const t = document.createElement("span");
         t.className = "f1s-garage__livery-swatch";
         const a = document.createElement("span");
-        a.className = "f1s-garage__livery-name", a.textContent = ve.name, e.append(t, a), 
+        a.className = "f1s-garage__livery-name", a.textContent = translateText(ve.name), e.append(t, a), 
         e.addEventListener("click", () => {
             ae = ve.id, Hb(ve.id);
             const e = c[l];
@@ -21202,7 +21208,7 @@ function nF(e, t) {
         t && (r = a.id, window.dispatchEvent(new CustomEvent(bb, {
             detail: r
         }))), d.dataset.selectedCar = a.id, d.style.setProperty("--garage-accent", a.accent), 
-        z.textContent = a.name.startsWith(a.team) ? "" : a.team, O.textContent = a.name, B.textContent = a.model === a.name ? "" : a.model, 
+        z.textContent = a.name.startsWith(a.team) ? "" : a.team, O.textContent = translateText(a.name), B.textContent = a.model === a.name ? "" : translateText(a.model), 
         studio.setCar({
             mark: a.url === cb ? "FORMULA TI" : a.model,
             accent: a.accent
@@ -21213,7 +21219,7 @@ function nF(e, t) {
             N || i !== re || (L = e, L.visible = !0, L.parent || u.add(L), studio.setWheels(L.userData.garageWheels), "creator" === a.id && Ob(L, $), 
             "fom-special" !== a.livery && "fom-partner" !== a.livery || I.get(a.id)?.setScheme(ae), 
             "audi" === a.id && xp(u, L).then(e => {
-                N || i !== re || (y(), J.textContent = e ? "涂装已应用" : eu() ? "该图片无法用作涂装" : "PNG / JPG / WebP");
+                N || i !== re || (y(), J.textContent = e ? translateText("涂装已应用") : eu() ? translateText("该图片无法用作涂装") : "PNG / JPG / WebP");
             }).catch(e => {
                 console.warn("[F1S] garage custom livery failed:", e);
             }), U(L), b.shadowMap.needsUpdate = !0, y(), y(5), n && window.requestAnimationFrame(() => {
@@ -21227,17 +21233,17 @@ function nF(e, t) {
     d.querySelector(".f1s-garage__arrow--prev").addEventListener("click", de), d.querySelector(".f1s-garage__arrow--next").addEventListener("click", fe), 
     X.addEventListener("click", () => q.click()), q.addEventListener("change", () => {
         const e = q.files?.[0];
-        q.value = "", e && (J.textContent = "正在处理…", bp(e).then(async e => {
+        q.value = "", e && (J.textContent = translateText("正在处理…"), bp(e).then(async e => {
             tu(e), Q.src = e, Q.hidden = !1;
             const t = c.findIndex(e => "audi" === e.id);
-            if (l !== t) return J.textContent = "正在生成涂装…", void oe(t);
+            if (l !== t) return J.textContent = translateText("正在生成涂装…"), void oe(t);
             const a = !!L && await xp(u, L, e);
-            J.textContent = a ? "涂装已应用" : "正在生成涂装…", b.shadowMap.needsUpdate = !0, y();
+            J.textContent = translateText(a ? "涂装已应用" : "正在生成涂装…"), b.shadowMap.needsUpdate = !0, y();
         }).catch(e => {
-            J.textContent = e instanceof Error ? e.message : "上传失败", console.warn("[F1S] custom logo upload failed:", e);
+            J.textContent = translateText(e instanceof Error ? e.message : "上传失败"), console.warn("[F1S] custom logo upload failed:", e);
         }));
     }), Y.addEventListener("click", () => {
-        tu(null), Q.removeAttribute("src"), Q.hidden = !0, L && vp(u, L), J.textContent = "已清除", 
+        tu(null), Q.removeAttribute("src"), Q.hidden = !0, L && vp(u, L), J.textContent = translateText("已清除"), 
         b.shadowMap.needsUpdate = !0, y();
     });
     const ue = e => {
@@ -22007,406 +22013,7 @@ function LF(e) {
     };
 }
 
-const NF = {
-    ALON: [ "老将", "抗压", "全能", "韧性" ],
-    ANTO: [ "天赋", "爆发", "直觉", "真情" ],
-    BOTT: [ "稳定", "完赛", "副驾", "低戏" ],
-    GASL: [ "逆袭", "后程", "韧性", "翻身" ],
-    HMLT: [ "七冠", "全能", "抗压", "经验" ],
-    KIMI: [ "天赋", "极简", "自主", "不装" ],
-    LNDO: [ "急攻", "直爽", "高光", "情绪" ],
-    LOCK: [ "进取", "韧性", "差一线", "中游" ],
-    MASI: [ "混乱", "不可预测", "边界", "判官" ],
-    MILK: [ "玄学", "反向", "低调", "稳但慢" ],
-    PIAS: [ "冷静", "自主", "一致", "节奏" ],
-    RICO: [ "强攻", "晚刹", "笑容", "冒险" ],
-    RUSS: [ "准备", "走线", "进取", "优等" ],
-    STEI: [ "嗓门", "执行", "抗压", "教头" ],
-    STRL: [ "安全", "守规", "低风险", "完赛" ],
-    TIFS: [ "韧性", "痴情", "等待", "抗挫" ],
-    TOTO: [ "准备", "自主", "进取", "表达" ],
-    VETL: [ "经验", "节制", "守规", "老冠军" ],
-    VSTP: [ "顶速", "攻击", "自主", "抗压" ],
-    ZHOU: [ "先行", "稳中", "低调", "起步" ]
-}, UF = [ "pace", "consistency", "clean", "cornering", "braking", "racingLine", "attack", "defense", "risk", "comeback", "pressure", "management" ], GF = e => Math.max(25, Math.min(95, Math.round(e)));
-
-function zF(e) {
-    const t = t => {
-        return "L" === (a = e[t]) ? .3 : "M" === a ? .6 : .9;
-        var a;
-    };
-    return {
-        pace: GF(50 + 50 * t("D7")),
-        consistency: GF(35 + 30 * t("D2") + 25 * (1 - t("D6")) + 10 * t("D8")),
-        clean: GF(40 + 35 * t("D5") + 15 * t("D2") - 10 * t("D7")),
-        cornering: GF(50 + 25 * t("D7") + 25 * t("D2")),
-        braking: GF(50 + 25 * t("D2") + 20 * t("D5") + 10 * t("D7")),
-        racingLine: GF(45 + 30 * t("D2") + 25 * t("D5")),
-        attack: GF(30 + 35 * t("D7") + 25 * t("D1") + 15 * t("D4")),
-        defense: GF(30 + 25 * t("D5") + 25 * t("D8") + 20 * t("D3")),
-        risk: GF(30 + 35 * (1 - t("D5")) + 25 * t("D7") + 15 * t("D1")),
-        comeback: GF(30 + 50 * t("D3") + 20 * t("D7")),
-        pressure: GF(30 + 30 * t("D2") + 25 * (1 - t("D6")) + 25 * t("D3")),
-        management: GF(35 + 30 * t("D2") + 25 * t("D8") + 15 * t("D5"))
-    };
-}
-
-const OF = new Set([ "HMLT", "ANTO", "VSTP" ]), BF = [ {
-    typeCode: "ALON",
-    typeName: "头哥",
-    matchedDriver: "Fernando Alonso",
-    summary: "老兵全能模板:经验、抗压、韧性都拉满,新人花十年悟的东西你直觉就能做。",
-    tagline: "44岁,还在呢。",
-    dims: {
-        D1: "M",
-        D2: "H",
-        D3: "H",
-        D4: "M",
-        D5: "H",
-        D6: "M",
-        D7: "H",
-        D8: "H"
-    }
-}, {
-    typeCode: "ANTO",
-    typeName: "小孩",
-    matchedDriver: "Andrea Kimi Antonelli",
-    summary: "还没学会戴面具的天才新生,直觉先于经验,情绪写在脸上,赢了哭输了也哭。",
-    tagline: "不好意思,我还不能喝香槟。",
-    dims: {
-        D1: "M",
-        D2: "L",
-        D3: "M",
-        D4: "M",
-        D5: "M",
-        D6: "H",
-        D7: "H",
-        D8: "L"
-    }
-}, {
-    typeCode: "BOTT",
-    typeName: "工具人",
-    matchedDriver: "Valtteri Bottas",
-    summary: "完赛工具型副驾:抢戏不行,稳定输出在线,关键时刻让位毫不犹豫。",
-    tagline: "Valtteri,轮到你了。",
-    dims: {
-        D1: "M",
-        D2: "M",
-        D3: "L",
-        D4: "M",
-        D5: "L",
-        D6: "L",
-        D7: "L",
-        D8: "L"
-    }
-}, {
-    typeCode: "GASL",
-    typeName: "加大师",
-    matchedDriver: "Pierre Gasly",
-    summary: "跌到谷底反而盖了座庙,越被低估反弹越狠,后半程是你的舞台。",
-    tagline: "小庙怎么了,我照样成佛。",
-    dims: null,
-    customProfile: {
-        pace: 76,
-        consistency: 78,
-        clean: 78,
-        cornering: 78,
-        braking: 80,
-        racingLine: 78,
-        attack: 72,
-        defense: 72,
-        risk: 60,
-        comeback: 95,
-        pressure: 84,
-        management: 78
-    }
-}, {
-    typeCode: "HMLT",
-    typeName: "老汉",
-    matchedDriver: "Lewis Hamilton",
-    summary: "七冠王的全能模板,准备 + 抗压 + 经验三栏拉满,任何条件下都跑得动。",
-    tagline: "轮胎没了,但我还在。",
-    dims: {
-        D1: "M",
-        D2: "H",
-        D3: "H",
-        D4: "L",
-        D5: "M",
-        D6: "L",
-        D7: "H",
-        D8: "M"
-    }
-}, {
-    typeCode: "KIMI",
-    typeName: "冰人",
-    matchedDriver: "Kimi Räikkönen",
-    summary: "极简天赋派:不预热、不解释、不社交,凭原始速度直接交成绩。",
-    tagline: "少管我。",
-    dims: {
-        D1: "L",
-        D2: "L",
-        D3: "L",
-        D4: "L",
-        D5: "M",
-        D6: "L",
-        D7: "M",
-        D8: "H"
-    }
-}, {
-    typeCode: "LNDO",
-    typeName: "急性子",
-    matchedDriver: "Lando Norris",
-    summary: "直爽 + 情绪外放 + 攻击性十足的新生代,等不及变冷静就要赢。",
-    tagline: "急什么急,我已经是冠军了。",
-    dims: {
-        D1: "H",
-        D2: "M",
-        D3: "H",
-        D4: "M",
-        D5: "M",
-        D6: "H",
-        D7: "H",
-        D8: "M"
-    }
-}, {
-    typeCode: "LOCK",
-    typeName: "老四",
-    matchedDriver: "Nico Hülkenberg",
-    summary: "年年有戏年年差一点,跑得动但缺机会,中游战神挠破头不上头部。",
-    tagline: "差一点,永远差那么一点。",
-    dims: {
-        D1: "M",
-        D2: "M",
-        D3: "H",
-        D4: "M",
-        D5: "L",
-        D6: "H",
-        D7: "H",
-        D8: "L"
-    }
-}, {
-    typeCode: "MASI",
-    typeName: "马戏",
-    matchedDriver: "Michael Masi",
-    summary: "薛定谔的判罚:你不知道你犯没犯规,直到他打开那个信封。混乱即风格。",
-    tagline: "这就是赛车。",
-    dims: null,
-    customProfile: {
-        pace: 60,
-        consistency: 35,
-        clean: 30,
-        cornering: 60,
-        braking: 55,
-        racingLine: 50,
-        attack: 50,
-        defense: 55,
-        risk: 80,
-        comeback: 50,
-        pressure: 35,
-        management: 30
-    }
-}, {
-    typeCode: "MILK",
-    typeName: "毒奶",
-    matchedDriver: "The Cursed Pundit",
-    summary: "看好谁谁翻车的玄学气场,自己稳得不冒险,反而难踩出节奏。",
-    tagline: "我觉得他能赢,完了。",
-    dims: null,
-    customProfile: {
-        pace: 50,
-        consistency: 60,
-        clean: 70,
-        cornering: 55,
-        braking: 60,
-        racingLine: 60,
-        attack: 45,
-        defense: 55,
-        risk: 35,
-        comeback: 40,
-        pressure: 50,
-        management: 60
-    }
-}, {
-    typeCode: "PIAS",
-    typeName: "淡人",
-    matchedDriver: "Oscar Piastri",
-    summary: "冷静自洽,不悲不喜,几圈下来用一致性慢慢咬住对手再一击致命。",
-    tagline: "哦,行。",
-    dims: {
-        D1: "L",
-        D2: "M",
-        D3: "M",
-        D4: "L",
-        D5: "M",
-        D6: "L",
-        D7: "H",
-        D8: "H"
-    }
-}, {
-    typeCode: "RICO",
-    typeName: "大牙",
-    matchedDriver: "Daniel Ricciardo",
-    summary: "笑着上车的进攻派,刹车点比谁都晚,赢不赢先看气氛。",
-    tagline: "人生苦短,先笑为敬。",
-    dims: {
-        D1: "H",
-        D2: "L",
-        D3: "L",
-        D4: "H",
-        D5: "L",
-        D6: "H",
-        D7: "L",
-        D8: "L"
-    }
-}, {
-    typeCode: "RUSS",
-    typeName: "优等生",
-    matchedDriver: "George Russell",
-    summary: "所有规则、所有数据、所有 PPT 都背好了,凭准备度压制天赋型。",
-    tagline: "请看PPT第7页。",
-    dims: {
-        D1: "M",
-        D2: "H",
-        D3: "M",
-        D4: "M",
-        D5: "L",
-        D6: "M",
-        D7: "H",
-        D8: "M"
-    }
-}, {
-    typeCode: "STEI",
-    typeName: "教官",
-    matchedDriver: "Guenther Steiner",
-    summary: "团队大嗓门 + 执行力满格,带着队伍即使撞墙也能撞出节奏。",
-    tagline: "今天的英语课开始了。",
-    dims: {
-        D1: "H",
-        D2: "L",
-        D3: "H",
-        D4: "H",
-        D5: "H",
-        D6: "H",
-        D7: "M",
-        D8: "H"
-    }
-}, {
-    typeCode: "STRL",
-    typeName: "少爷",
-    matchedDriver: "Lance Stroll",
-    summary: "不需要拼命也能上位,稳到底,不冒险也不出错。",
-    tagline: "我爸说今天会下雨。",
-    dims: {
-        D1: "L",
-        D2: "L",
-        D3: "L",
-        D4: "M",
-        D5: "H",
-        D6: "L",
-        D7: "L",
-        D8: "M"
-    }
-}, {
-    typeCode: "TIFS",
-    typeName: "受苦人",
-    matchedDriver: "Tifosi",
-    summary: '永远在等"明年",韧性是被现实磨出来的,不靠天赋靠死撑。',
-    tagline: "明年,明年一定行。",
-    dims: {
-        D1: "M",
-        D2: "L",
-        D3: "H",
-        D4: "H",
-        D5: "L",
-        D6: "H",
-        D7: "M",
-        D8: "L"
-    }
-}, {
-    typeCode: "TOTO",
-    typeName: "马桶",
-    matchedDriver: "Toto Wolff",
-    summary: "准备 + 表达 + 自主三爆,场外指挥的能量比场内车手还高。",
-    tagline: "耳机是消耗品。",
-    dims: {
-        D1: "H",
-        D2: "H",
-        D3: "H",
-        D4: "M",
-        D5: "H",
-        D6: "H",
-        D7: "H",
-        D8: "M"
-    }
-}, {
-    typeCode: "VETL",
-    typeName: "歪头",
-    matchedDriver: "Sebastian Vettel",
-    summary: "老冠军余韵,稳但不再抢,擅长用经验讲道理给后辈听。",
-    tagline: "转了,但没关系。",
-    dims: {
-        D1: "M",
-        D2: "M",
-        D3: "L",
-        D4: "M",
-        D5: "M",
-        D6: "M",
-        D7: "L",
-        D8: "M"
-    }
-}, {
-    typeCode: "VSTP",
-    typeName: "汽车人",
-    matchedDriver: "Max Verstappen",
-    summary: '顶级速度 + 顶级执行 + 顶级压制力,把"你太慢了"变成行业标准。',
-    tagline: "你们太慢了。",
-    dims: {
-        D1: "H",
-        D2: "M",
-        D3: "H",
-        D4: "L",
-        D5: "H",
-        D6: "L",
-        D7: "H",
-        D8: "H"
-    }
-}, {
-    typeCode: "ZHOU",
-    typeName: "先行者",
-    matchedDriver: "Zhou Guanyu",
-    summary: "不一定最快,但每一步都在为后来者趟路,稳中带韧。",
-    tagline: "总要有人先走这一步。",
-    dims: {
-        D1: "L",
-        D2: "M",
-        D3: "M",
-        D4: "M",
-        D5: "L",
-        D6: "M",
-        D7: "M",
-        D8: "L"
-    }
-} ].filter(e => OF.has(e.typeCode)).map(e => ({
-    typeCode: e.typeCode,
-    typeName: e.typeName,
-    matchedDriver: e.matchedDriver,
-    summary: e.summary,
-    tagline: e.tagline,
-    profile: e.dims ? zF(e.dims) : e.customProfile
-})), VF = {
-    pace: 1.25,
-    consistency: 1.15,
-    clean: 1.15,
-    cornering: 1,
-    braking: 1,
-    racingLine: 1,
-    attack: 1.1,
-    defense: 1,
-    risk: 1.1,
-    comeback: 1,
-    pressure: 1.1,
-    management: .95
-};
+const UF = [ "pace", "consistency", "clean", "cornering", "braking", "racingLine", "attack", "defense", "risk", "comeback", "pressure", "management" ];
 
 function HF(e, t, a) {
     return Number.isNaN(e) || e < t ? t : e > a ? a : e;
@@ -22419,99 +22026,6 @@ function WF(e) {
         t[a] = HF("number" == typeof n ? n : 50, 0, 100);
     }
     return t;
-}
-
-function ZF(e, t, a = VF) {
-    let n = 0, i = 0;
-    for (const r of UF) {
-        const o = a[r];
-        i += Math.abs(e[r] - t.profile[r]) * o, n += o;
-    }
-    return HF(100 - (n > 0 ? i / n : 0), 0, 100);
-}
-
-const qF = "f1s_last_personality", XF = () => {
-    try {
-        return "undefined" != typeof sessionStorage ? sessionStorage.getItem(qF) : null;
-    } catch {
-        return null;
-    }
-}, YF = e => {
-    try {
-        sessionStorage?.setItem(qF, e);
-    } catch {}
-};
-
-function JF(e, t = VF) {
-    const a = BF.map(a => ({
-        profile: a,
-        score: matchStyle(e, a.typeCode) ?? ZF(e, a, t)
-    })).sort((e, t) => t.score - e.score);
-    const l = a[0];
-    YF(l.profile.typeCode);
-    const d = [ l, ...a.filter(e => e !== l) ];
-    return {
-        best: l.profile,
-        bestScore: l.score,
-        ranked: d
-    };
-}
-
-function QF(e, t = 4) {
-    return [ ...UF ].sort((t, a) => e[a] - e[t]).slice(0, t);
-}
-
-const KF = {
-    pace: "你在整体速度上表现突出,能快速建立比赛节奏。",
-    consistency: "你的圈速波动较小,说明你能持续稳定地输出表现。",
-    clean: "你的比赛过程非常干净,失误和碰撞控制得很好。",
-    cornering: "你在弯道中展现出鲜明的节奏感,能够维持较高通过速度。",
-    braking: "你的刹车点判断果断,能在关键区域创造进攻机会。",
-    racingLine: "你的走线清晰,能够用更合理的线路维持速度。",
-    attack: "你更倾向主动进攻,而不是保守跟车。",
-    defense: "你在被追击时能守住关键位置,防守风格非常强硬。",
-    risk: "你的驾驶风格更偏激进,喜欢在极限边缘寻找机会。",
-    comeback: "你有很强的逆袭能力,能够在落后局面中持续追回位置。",
-    pressure: "你在压力环境下依然能保持判断和竞争力。",
-    management: "你很擅长管理比赛节奏和资源,不会过早消耗全部优势。"
-}, $F = {
-    ALON: "你像一个三天没睡的全能老兵,任何赛况都能榨出最后一丝表现。",
-    ANTO: "你的速度像没经过提醒,直接冒出来,本人比观众还吃惊。",
-    BOTT: "你不抢戏,但每次车队需要稳定输出,坐你车上的人都心安。",
-    GASL: "你越被压低,反弹得越离谱,谷底是你最舒服的赛道。",
-    HMLT: "你的稳和狠是叠在一起的,看似温柔,关键弯一刀准杀。",
-    KIMI: "你不预热、不社交、不啰嗦,直接打开车门,把成绩交出来。",
-    LNDO: "你不喜欢等,刹车点说晚就晚,情绪也说有就有。",
-    LOCK: "你能跟住前面所有人,只差最后那 0.1 秒撕开排名。",
-    MASI: "你一上场,所有人都先看判官眼色,不知道这场会判出什么。",
-    MILK: "你越喜欢谁,谁越容易翻车,自己稳得反而踩不出节奏。",
-    PIAS: "你不靠情绪靠节奏,几圈下来对手发现自己已经被慢慢榨干。",
-    RICO: "你笑着开车,刹车永远晚两米,送出最离谱的内线超车。",
-    RUSS: "你把比赛当考试,每个弯都是 PPT 第几页。",
-    STEI: "你的嗓门是车队第二动力,带着队伍冲刺撞墙都能整齐。",
-    STRL: "你不出错就是赢,不冒险就是稳,不靠拼也能完赛。",
-    TIFS: "你像一个永远等明年的人,被现实磨出了别人没有的韧性。",
-    TOTO: "你的指令像耳机一样脆,但每个判断都对,强势又准确。",
-    VETL: "你不再求最快,但你能用一句话把后辈讲明白。",
-    VSTP: "你的车速是行业标尺,所有人都在追你的减速点。",
-    ZHOU: "你不一定第一,但你给后面来的人留好了车道。"
-}, e_ = {
-    HMLT: [ '所有人劝你坐下歇歇,你说"我再推一圈",然后又推了一圈,比年轻人还快。', "比赛说到极限,你换个姿势继续推。下一圈永远是你最快的那一圈。", '你的核心驱动力是三个字 —— "还没完",温和拒绝任何"应该到此为止"的判断。', '老汉推车,推到终点。轮胎永远"已经没了",但车永远在前进。' ],
-    ANTO: [ '所有人都在说"这件事很难"的时候,你脸上写的是困惑 —— 你真没听懂"难"是什么意思。', "前辈花十五年悟到的东西,你第一天用野路子就做到了,完事发现奖杯上的香槟自己还不够年龄喝。", "你赢了当场哭,输了也当场哭,被夸两句脸就红 —— 不是假谦虚,是真红。", "在一个全员戴面具的世界里,你是最后一个还没学会假装的人。" ],
-    VSTP: [ "你只认一个道理:快就是对的,慢就是错的,废话比慢还错。", "别人搞人际关系的时候你在精进业务,别人下班的时候你换台设备继续精进业务。", "通讯录短得像俳句,衣柜里永远同款同色,但论干活,在场所有人加一起是你的背景板。", "你不藏想法 —— 说完顺手把活干了,然后消失。" ]
-};
-
-function t_(e, t) {
-    const a = e_[t.typeCode];
-    if (a && a.length > 0) return a.slice(0, 4);
-    const n = QF(e, 4).filter(t => e[t] >= 60), i = [], r = new Set;
-    for (const s of n) {
-        const e = KF[s];
-        if (e && !r.has(e) && (i.push(e), r.add(e)), i.length >= 3) break;
-    }
-    if (0 === i.length) for (const s of QF(e, 2)) i.push(KF[s]);
-    const o = $F[t.typeCode];
-    return o && !r.has(o) && i.push(o), i.slice(0, 4);
 }
 
 const a_ = (e, t = 0) => "number" == typeof e && Number.isFinite(e) ? e : t;
@@ -22573,68 +22087,19 @@ function i_(e) {
     return !([ "pace", "cornering", "attack", "risk" ].filter(e => e in t).length >= 2) && ("bestLapTime" in t || "lapTimes" in t || "maxSpeed" in t || "finishPosition" in t || "apexHitRate" in t);
 }
 
-function r_(e) {
-    const t = i_(e) ? n_(e) : WF(e), {best: a, ranked: n} = JF(t), i = t_(t, a), r = NF[a.typeCode] ?? [], o = n.slice(0, 3).map(e => ({
-        "类型名称": e.profile.typeName,
-        "匹配车手": e.profile.matchedDriver,
-        "匹配度": Math.round(e.score)
-    }));
-    return {
-        "你的赛车人格": {
-            "类型名称": a.typeName,
-            "类型代码": a.typeCode,
-            "匹配车手": a.matchedDriver,
-            "匹配度": Math.round(n[0].score),
-            "一句话总结": a.summary
-        },
-        "为何你是这个类型": i,
-        "核心标签": r,
-        "玩家指标": t,
-        "相似人格Top3": o
-    };
-}
+// Marks from 0 to 100, from marks or from a raw race record.
+const driverMarks = e => i_(e) ? n_(e) : WF(e);
 
-const o_ = {
-    ANTO: "" + new URL("driver-antonelli-b213.webp", import.meta.url).href,
-    HMLT: "" + new URL("driver-hamilton-b213.webp", import.meta.url).href,
-    VSTP: "" + new URL("driver-verstappen-b213.webp", import.meta.url).href
-}, s_ = {
-    VSTP: {
-        accent: "#ff2d24",
-        accentBright: "#ff665f",
-        accentRgb: "255,45,36"
-    },
-    HMLT: {
-        accent: "#8d72ff",
-        accentBright: "#b9aaff",
-        accentRgb: "141,114,255"
-    },
-    ANTO: {
-        accent: "#15d3aa",
-        accentBright: "#6fffdc",
-        accentRgb: "21,211,170"
-    }
-}, c_ = {
-    accent: "#ff2d24",
-    accentBright: "#ff665f",
-    accentRgb: "255,45,36"
-}, l_ = e => {
+const l_ = e => {
     if (!e || e <= 0) return "—";
     const t = Math.floor(e), a = Math.floor(t / 6e4), n = Math.floor(t % 6e4 / 1e3), i = Math.floor(t % 1e3);
     return `${a}:${String(n).padStart(2, "0")}.${String(i).padStart(3, "0")}`;
-}, FAST_TOP_SPEED_KMH = 290, STEADY_TOP_SPEED_KMH = 240, describeTopSpeed = e => e >= FAST_TOP_SPEED_KMH ? "直道尾速出色，全程重油门。" : e >= STEADY_TOP_SPEED_KMH ? "直道尾速稳定，油门控制均衡。" : "直道尾速偏低，出弯可以更早给油。", describeContact = (e, t) => e && t ? `撞墙 ${e} 次，与对手接触 ${t} 次，驾驶风格激进。` : e ? `撞墙 ${e} 次，入弯速度偏高。` : t ? `与对手接触 ${t} 次，攻防强硬。` : "全程无碰撞，走线干净。", d_ = (e, t) => {
-    const a = e.topSpeedKmh > 0 ? [ describeTopSpeed(e.topSpeedKmh) ] : [];
-    return [ ...a, describeContact(e.wallHits, e.carHits), ...t ? [ t ] : [] ];
 };
 
 function b_() {
     return createDriverCard({
-        evaluate: r_,
-        describe: d_,
-        formatTime: l_,
-        portraits: o_,
-        palettes: s_,
-        defaultPalette: c_
+        rank: e => rankPersonas(driverMarks(e)),
+        formatTime: l_
     });
 }
 
@@ -26364,25 +25829,14 @@ function txRouteDragGui(e) {
     }), destroy;
 }
 
-const MA = e => "bestLapTime" in e || "lapTimes" in e || "maxSpeed" in e || "finishPosition" in e || "apexHitRate" in e, SA = e => "你的赛车人格" in e && "为何你是这个类型" in e && "核心标签" in e;
-
 function TA() {
     let e = null;
-    const t = e => r_(e), a = async (t, a) => (await (e ?? (e = b_()), e).showResult(t, a), 
-    t), n = async (e, n) => SA(e) ? a(e, n) : a(t(e), n);
     return {
-        version: "1.0.0-local",
-        evaluate: t,
-        stats: e => MA(e) ? n_(e) : r_(e)["玩家指标"],
-        profiles: () => BF,
-        show: n,
-        card: {
-            show: n,
-            showResult: a,
-            hide: () => {
-                e?.hide();
-            }
-        }
+        version: "1.1.0-local",
+        evaluate: e => rankPersonas(driverMarks(e)),
+        stats: driverMarks,
+        show: (t, a) => (e ?? (e = b_())).show(t, a),
+        hide: () => e?.hide()
     };
 }
 
@@ -27807,8 +27261,8 @@ class vw {
         }
         try {
             this.synth.cancel();
-            const t = new SpeechSynthesisUtterance(a.text);
-            t.lang = "zh-CN", t.rate = this.opts.rate, t.pitch = this.opts.pitch, t.volume = this.opts.volume, 
+            const t = new SpeechSynthesisUtterance(translateText(a.text));
+            t.lang = "en" === globalThis.__F1TI_LANGUAGE__.current ? "en-GB" : "zh-CN", t.rate = this.opts.rate, t.pitch = this.opts.pitch, t.volume = this.opts.volume, 
             this.synth.speak(t), this.lastCueAt.set(e, n), this.lastAnyAt = n, a.text;
         } catch (i) {
             console.warn("[coach] speak failed:", i);
@@ -30621,7 +30075,7 @@ function MS(e) {
     } catch (P) {
         console.warn("[F1S] scene init failed:", P);
         const a = P instanceof Error ? `${P.name}: ${P.message}` : String(P);
-        return t.innerHTML = `\n      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;\n                  width:100%;height:100%;color:#fff;font-size:14px;text-align:center;padding:24px;gap:12px;">\n        <div style="font-size:18px;font-weight:700;">无法初始化 3D 引擎</div>\n        <div style="color:#aaa;max-width:80%;word-break:break-word;">${a}</div>\n        <div style="color:#888;font-size:12px;margin-top:12px;">\n          建议:用 <b>Chrome / Safari</b> 通过 <code>npm run dev</code> 或本地 http 打开,<br/>\n          某些浏览器禁止 file:// 加载 WebGL。\n        </div>\n      </div>`, 
+        return t.innerHTML = `\n      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;\n                  width:100%;height:100%;color:#fff;font-size:14px;text-align:center;padding:24px;gap:12px;">\n        <div style="font-size:18px;font-weight:700;">${translateText("无法初始化 3D 引擎")}</div>\n        <div style="color:#aaa;max-width:80%;word-break:break-word;">${a}</div>\n        <div style="color:#888;font-size:12px;margin-top:12px;">\n          ${translateText("请使用最新版 Chrome 或 Safari，并开启硬件加速。")}\n        </div>\n      </div>`, 
         void e?.();
     }
     const i = ah();
@@ -30634,7 +30088,7 @@ function MS(e) {
         r = e, o.setCarModel(e);
     }), a.scene.add(o.group), a.scene.add(o.particles);
     const s = wm(i), c = ih();
-    a.applyWeather(c), i.applyWeather(c), console.log("[F1S] weather:", c.id), setTimeout(() => qf(`今日天气:${c.label}`, 2400), 200);
+    a.applyWeather(c), i.applyWeather(c), console.log("[F1S] weather:", c.id), setTimeout(() => qf(translateText("今日天气:{weather}", { weather: translateText(c.label) }), 2400), 200);
     const l = {
         bundle: a,
         track: i,

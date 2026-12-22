@@ -79,7 +79,7 @@ node --test tools/perf/car-telemetry.test.mjs
 | `racing-line-b214.js`, `racing-lines/*-b214.json` | the line on the road, and the speed it asks for at each point |
 | `traffic-b214.js` | contacts between cars; computer drivers keep their distance and pass |
 | `race-record-b214.js` | place, contacts, best lap per track, and the marks of a race |
-| `driver-match-b214.js` | which driver a race looks like |
+| `personas-b220.js` | the twenty drivers, their texts and which one a race looks like (`tools/personas/` builds the pictures and evens out the matches) |
 
 After a change to a road or to the turning or braking of the car, update the constants in `racing-line-b214.js`. After a
 change to a road, also rebuild the lines with the site served locally:

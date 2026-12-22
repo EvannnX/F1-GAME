@@ -1,5 +1,8 @@
 // Pages before the race (how to play, race settings, loading) and the overlays during it.
-// Styles: screens-b219.css.
+// Styles: screens-b220.css.
+
+const language = globalThis.__F1TI_LANGUAGE__
+const { translate, live } = language
 
 const asset = (name) => new URL(name, import.meta.url).href
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -25,6 +28,31 @@ export function backButton(label, onClick) {
   node.setAttribute('aria-label', label)
   node.addEventListener('click', onClick, { once: true })
   return node
+}
+
+const LANGUAGES = { zh: '中文', en: 'English' }
+
+/** Two words, the current one bright. `onChange` redraws the page they are on. */
+export function languageSwitch(onChange) {
+  const buttons = Object.entries(LANGUAGES).map(([id, label]) => {
+    const node = button('f1s-language__option', label, () => {
+      if (language.current === id) return
+      language.set(id)
+      mark()
+      onChange()
+    })
+    node.dataset.language = id
+    node.lang = id
+    return node
+  })
+  const root = element('div', 'f1s-language', buttons)
+  const mark = () => {
+    root.setAttribute('aria-label', translate('语言'))
+    for (const node of buttons) node.setAttribute('aria-pressed', String(node.dataset.language === language.current))
+  }
+  root.setAttribute('role', 'group')
+  mark()
+  return root
 }
 
 const currentTrack = () => globalThis.__F1TI_TRACK_CONFIG__ ?? {}
@@ -58,8 +86,8 @@ function trackOutline(path) {
 
 /* ---------- how to play ---------- */
 
-const key = (name, action, place = '') => `<span class="f1s-guide__key ${place}"><b>${name}</b>${action}</span>`
-const KEYBOARD = `
+const key = (name, action, place = '') => `<span class="f1s-guide__key ${place}"><b>${name}</b>${translate(action)}</span>`
+const keyboard = () => `
   <div class="f1s-guide__keys">
     ${key('W', '油门', 'f1s-guide__key--up')}${key('A', '左转', 'f1s-guide__key--left')}${key('S', '刹车')}${key('D', '右转')}
   </div>
@@ -67,28 +95,28 @@ const KEYBOARD = `
     ${key('↑', '油门', 'f1s-guide__key--up')}${key('←', '左转', 'f1s-guide__key--left')}${key('↓', '刹车')}${key('→', '右转')}
   </div>
   <div class="f1s-guide__keys f1s-guide__keys--single">${key('V', '切换视角')}</div>`
-const PHONE = `
+const phone = () => `
   <div class="f1s-guide__phone">
-    <span class="f1s-guide__pad f1s-guide__pad--left">左转</span><span class="f1s-guide__pad f1s-guide__pad--right">右转</span>
-    <span class="f1s-guide__pad f1s-guide__pad--brake">刹车</span><span class="f1s-guide__pad f1s-guide__pad--gas">油门</span>
+    <span class="f1s-guide__pad f1s-guide__pad--left">${translate('左转')}</span><span class="f1s-guide__pad f1s-guide__pad--right">${translate('右转')}</span>
+    <span class="f1s-guide__pad f1s-guide__pad--brake">${translate('刹车')}</span><span class="f1s-guide__pad f1s-guide__pad--gas">${translate('油门')}</span>
   </div>`
 const NOTES = [
   ['弯道', '入弯前减速，出弯时给油。'],
   ['赛道边界', '驶出赛道会损失速度和抓地力。'],
-  ['赛制', '单圈决胜，冲线后生成你的 F1 车手匹配。'],
+  ['赛制', '单圈决胜，冲线后揭晓你的赛车人格。'],
 ]
 
 export function createGuide({ onContinue, onBack, isTouch }) {
   const root = element('section', 'f1s-screen f1s-guide')
-  root.setAttribute('aria-label', '玩法指南')
+  root.setAttribute('aria-label', translate('玩法指南'))
   const photo = element('img', 'f1s-screen__photo')
   photo.alt = ''
   photo.src = asset('guide-cockpit-b215.webp')
   const controls = element('div', 'f1s-guide__controls')
-  controls.innerHTML = isTouch ? PHONE : KEYBOARD
+  controls.innerHTML = isTouch ? phone() : keyboard()
   const notes = element('dl', 'f1s-guide__notes', NOTES.map(([title, text]) =>
-    element('div', '', [element('dt', '', title), element('dd', '', text)])))
-  const top = element('div', '', [element('h1', '', '基本操作'), controls])
+    element('div', '', [element('dt', '', translate(title)), element('dd', '', translate(text))])))
+  const top = element('div', '', [element('h1', '', translate('基本操作')), controls])
   let closed = false
   const destroy = () => {
     if (closed) return
@@ -96,11 +124,11 @@ export function createGuide({ onContinue, onBack, isTouch }) {
     document.body.classList.remove('f1s-guide-active')
     root.remove()
   }
-  const next = button('f1s-primary f1s-guide__continue', '选择赛道')
+  const next = button('f1s-primary f1s-guide__continue', translate('选择赛道'))
   next.addEventListener('click', async () => {
     if (next.disabled) return
     next.disabled = true
-    next.textContent = '加载中'
+    next.textContent = translate('加载中')
     try {
       await onContinue()
       root.classList.add('f1s-guide--leaving')
@@ -108,12 +136,12 @@ export function createGuide({ onContinue, onBack, isTouch }) {
     } catch (error) {
       console.warn('[F1S] guide continuation failed:', error)
       next.disabled = false
-      next.textContent = '重试'
+      next.textContent = translate('重试')
     }
   })
-  root.append(photo, shade(), element('div', 'f1s-screen__heading', '玩法指南'),
+  root.append(photo, shade(), element('div', 'f1s-screen__heading', translate('玩法指南')),
     element('div', 'f1s-guide__main', [top, notes]), element('div', 'f1s-screen__footer', [next]))
-  if (onBack) root.append(backButton('返回主菜单', () => { destroy(); onBack() }))
+  if (onBack) root.append(backButton(translate('返回主菜单'), () => { destroy(); onBack() }))
   document.body.append(root)
   document.body.classList.add('f1s-guide-active')
   return { destroy }
@@ -132,15 +160,15 @@ const SETTINGS = [
 
 function settingRow({ label, options }, value, onChange) {
   const hint = element('small')
-  const name = element('div', 'f1s-race-menu__label', label)
+  const name = element('div', 'f1s-race-menu__label', translate(label))
   name.append(hint)
   const buttons = Object.entries(options).map(([id, [text]]) => {
-    const node = button('f1s-race-menu__option', text, () => { select(id); onChange(id) })
+    const node = button('f1s-race-menu__option', translate(text), () => { select(id); onChange(id) })
     node.dataset.value = id
     return node
   })
   const select = (id) => {
-    hint.textContent = options[id][1]
+    hint.textContent = translate(options[id][1])
     for (const node of buttons) {
       const isActive = node.dataset.value === id
       node.classList.toggle('is-active', isActive)
@@ -150,7 +178,7 @@ function settingRow({ label, options }, value, onChange) {
   select(value)
   const group = element('div', 'f1s-race-menu__options', buttons)
   group.setAttribute('role', 'group')
-  group.setAttribute('aria-label', label)
+  group.setAttribute('aria-label', translate(label))
   return element('div', 'f1s-race-menu__row', [name, group])
 }
 
@@ -170,14 +198,15 @@ export function createRaceMenu({ isTouch, isLowPower, setPerformanceMode, bestLa
     root = null
     document.body.classList.remove('f1s-race-menu-active')
   }
-  const show = (onStart, onBack) => {
+  const defaults = () => ({ difficulty: 'medium', inputMode: isTouch() ? 'touch' : 'keyboard', commentaryMode: 'commentary', quality: isLowPower() ? 'performance' : 'quality', cameraMode: 'third', guide: 'on' })
+  const show = (onStart, onBack, startValues = defaults()) => {
     hide()
-    let values = { difficulty: 'medium', inputMode: isTouch() ? 'touch' : 'keyboard', commentaryMode: 'commentary', quality: isLowPower() ? 'performance' : 'quality', cameraMode: 'third', guide: 'on' }
+    let values = startValues
     const rows = SETTINGS.map((setting) => settingRow(setting, values[setting.id], (value) => {
       values = { ...values, [setting.id]: value }
       if (setting.id === 'quality') setPerformanceMode(value === 'performance')
     }))
-    const start = button('f1s-primary f1s-race-menu__start', '开始比赛')
+    const start = button('f1s-primary f1s-race-menu__start', translate('开始比赛'))
     start.addEventListener('click', () => {
       askForMotionSensors()
       onStart({
@@ -192,11 +221,11 @@ export function createRaceMenu({ isTouch, isLowPower, setPerformanceMode, bestLa
     const { name = '上海国际赛车场', outline } = currentTrack()
     const best = bestLap()
     const track = element('div', 'f1s-race-menu__track', [
-      ...(outline ? [trackOutline(outline)] : []), element('h1', '', name), element('p', '', best ? `个人最快圈 ${best}` : '暂无圈速记录')])
-    root = element('section', 'f1s-screen f1s-race-menu', [trackPhoto(), shade(), element('div', 'f1s-screen__heading', '比赛设置'),
-      track, element('div', 'f1s-race-menu__settings', rows), element('div', 'f1s-screen__footer', [start])])
-    root.setAttribute('aria-label', '比赛设置')
-    if (onBack) root.append(backButton('返回选择赛车', () => { hide(); onBack() }))
+      ...(outline ? [trackOutline(outline)] : []), element('h1', '', translate(name)), element('p', '', best ? translate('个人最快圈 {time}', { time: best }) : translate('暂无圈速记录'))])
+    root = element('section', 'f1s-screen f1s-race-menu', [trackPhoto(), shade(), element('div', 'f1s-screen__heading', translate('比赛设置')),
+      languageSwitch(() => show(onStart, onBack, values)), track, element('div', 'f1s-race-menu__settings', rows), element('div', 'f1s-screen__footer', [start])])
+    root.setAttribute('aria-label', translate('比赛设置'))
+    if (onBack) root.append(backButton(translate('返回选择赛车'), () => { hide(); onBack() }))
     document.body.append(root)
     document.body.classList.add('f1s-race-menu-active')
   }
@@ -208,8 +237,8 @@ export function createRaceMenu({ isTouch, isLowPower, setPerformanceMode, bestLa
 const DOWNLOAD_END = 76 // percent at which the download is over and the scene is being built
 
 function loadingText(message, percent) {
-  if (/失败/.test(message)) return message.split('\n').slice(1).join('\n')
-  return percent < DOWNLOAD_END ? '正在加载赛道' : '正在准备比赛'
+  if (/失败/.test(message)) return message.split('\n').slice(1).map((line) => translate(line)).join('\n')
+  return translate(percent < DOWNLOAD_END ? '正在加载赛道' : '正在准备比赛')
 }
 
 const EASE_RATE = 5 // how quickly the picture follows the real progress, per second
@@ -222,6 +251,8 @@ export function createLoadingScreen() {
   const percentText = element('div', 'f1ti-track-loading__percent', '0%')
   const fill = element('i')
   const { name = '上海国际赛车场', outline } = currentTrack()
+  const heading = element('h1')
+  live(heading, name)
   const map = outline ? trackOutline(outline) : null
   const line = map?.querySelector('path')
   const dot = line ? document.createElementNS('http://www.w3.org/2000/svg', 'circle') : null
@@ -234,8 +265,9 @@ export function createLoadingScreen() {
     map.append(dot)
   }
   const root = element('div', 'f1s-screen f1ti-track-loading', [trackPhoto(), shade(), ...(map ? [map] : []),
-    element('div', 'f1ti-track-loading__text', [element('h1', '', name), text]), percentText,
+    element('div', 'f1ti-track-loading__text', [heading, text]), percentText,
     element('div', 'f1ti-track-loading__bar', [fill])])
+  let message = ''
   let real = 0
   let reach = 0
   let shown = 0
@@ -264,10 +296,13 @@ export function createLoadingScreen() {
     draw()
     frame = isShown ? requestAnimationFrame(step) : 0
   }
-  root.setLoadingState = (message, percent) => {
+  const writeText = () => { text.textContent = loadingText(message, real) }
+  window.addEventListener('f1ti:language', writeText)
+  root.setLoadingState = (next, percent) => {
+    message = next
     if (Number.isFinite(percent)) real = Math.max(0, Math.min(100, percent))
     reach = Math.max(reach, real)
-    text.textContent = loadingText(message, real)
+    writeText()
   }
   root.setShown = (value) => {
     if (value === isShown) return
@@ -333,7 +368,7 @@ export function createRaceHud({ formatTime }) {
     lap = element('span', '', formatTime(0))
     place = element('span', '', '')
     root = element('div', 'f1s-hud', [
-      element('div', 'f1s-hud__lap', [element('small', '', '当前圈'), lap]),
+      element('div', 'f1s-hud__lap', [element('small', '', translate('当前圈')), lap]),
       element('div', 'f1s-hud__place', [place]),
       element('div', 'f1s-hud__speed', [speed, element('span', '', 'km/h')])])
     document.body.append(root)
@@ -343,7 +378,7 @@ export function createRaceHud({ formatTime }) {
     if (!root) return
     write(speed, String(Math.round(speedKmh)))
     write(lap, formatTime(lapMs))
-    write(place, current ? `第 ${current} / ${fieldSize}` : '')
+    write(place, current ? translate('第 {place} / {total}', { place: current, total: fieldSize }) : '')
   }
   return { show, hide, update }
 }

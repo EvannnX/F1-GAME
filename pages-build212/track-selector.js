@@ -997,10 +997,12 @@
     return track.landmark.replace('-b215.webp', '-wide-b215.webp');
   }
 
+  var translate = globalThis.__F1TI_LANGUAGE__.translate;
+
   function makeLandmark(track) {
     var image = document.createElement('img');
     image.src = track.landmark;
-    image.alt = track.landmarkAlt;
+    image.alt = translate(track.landmarkAlt);
     image.decoding = 'async';
     image.draggable = false;
     return image;
@@ -1040,7 +1042,7 @@
   function showSelector(continueButton) {
     if (document.querySelector('.f1ti-track-select')) return;
     var overlay = element('section', 'f1s-screen f1ti-track-select');
-    overlay.setAttribute('aria-label', '选择赛道');
+    overlay.setAttribute('aria-label', translate('选择赛道'));
     var stage = element('div');
     var place = element('p');
     var name = element('h1');
@@ -1048,17 +1050,17 @@
     title.append(place, name);
     var back = element('button', 'f1s-page-back');
     back.type = 'button';
-    back.title = '返回玩法指南';
-    back.setAttribute('aria-label', '返回玩法指南');
+    back.title = translate('返回玩法指南');
+    back.setAttribute('aria-label', translate('返回玩法指南'));
     back.addEventListener('click', function () { overlay.remove(); });
-    overlay.append(stage, element('div', 'f1s-screen__shade'), back, element('div', 'f1s-screen__heading', '选择赛道'), title);
+    overlay.append(stage, element('div', 'f1s-screen__shade'), back, element('div', 'f1s-screen__heading', translate('选择赛道')), title);
 
     var grid = element('div', 'f1ti-track-select__grid');
     var cards = tracks.map(function (track) {
       var card = element('button', 'f1ti-track-card');
       card.type = 'button';
       card.dataset.trackId = track.id;
-      card.append(makeLandmark(track), element('span', '', track.short));
+      card.append(makeLandmark(track), element('span', '', translate(track.short)));
       card.addEventListener('click', function () {
         if (track.id === selectedId) return;
         applySelection(track.id);
@@ -1076,8 +1078,8 @@
         card.setAttribute('aria-pressed', active ? 'true' : 'false');
         if (active) card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       });
-      place.textContent = track.location;
-      name.textContent = track.name;
+      place.textContent = translate(track.location);
+      name.textContent = translate(track.name);
       var old = overlay.querySelector('.f1s-outline');
       if (old) old.remove();
       overlay.appendChild(makeOutline(track));
@@ -1085,7 +1087,7 @@
     }
 
     var footer = element('div', 'f1s-screen__footer');
-    var confirm = element('button', 'f1s-primary f1ti-track-select__confirm', '确认赛道');
+    var confirm = element('button', 'f1s-primary f1ti-track-select__confirm', translate('确认赛道'));
     confirm.type = 'button';
     confirm.addEventListener('click', function () {
       // The running page holds one track; a different one needs a fresh start (the choice is stored).

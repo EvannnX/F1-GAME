@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { createProgress, createRaceRecord, placeOf, readBestLap, saveBestLap } from '../../pages-build212/assets/race-record-b219.js'
-import { matchStyle } from '../../pages-build212/assets/driver-match-b214.js'
-import { createLineTracker, targetSpeeds } from '../../pages-build212/assets/racing-line-b219.js'
+import { createProgress, createRaceRecord, placeOf, readBestLap, saveBestLap } from '../../pages-build212/assets/race-record-b220.js'
+import { createLineTracker, targetSpeeds } from '../../pages-build212/assets/racing-line-b220.js'
 import { createRideHeight, fitRideSurface } from '../../pages-build212/assets/ride-height-b214.js'
 import { createContactSolver, planTraffic } from '../../pages-build212/assets/traffic-b214.js'
 import { sideVectors, smoothestOffsets } from './racing-line-path.mjs'
@@ -146,13 +145,4 @@ test('best lap is kept per track', () => {
   assert.equal(saveBestLap('spa', 95000, storage), false)
   assert.equal(readBestLap('spa', storage), 90000)
   assert.equal(readBestLap('shanghai', storage), null)
-})
-
-test('driver match follows the way of driving', () => {
-  const keys = ['pace', 'consistency', 'clean', 'cornering', 'braking', 'racingLine', 'attack', 'defense', 'risk', 'comeback', 'pressure', 'management']
-  const marks = (list) => Object.fromEntries(keys.map((key, i) => [key, list[i]]))
-  const best = (list) => ['VSTP', 'HMLT', 'ANTO'].sort((a, b) => matchStyle(marks(list), b) - matchStyle(marks(list), a))[0]
-  assert.equal(best([97, 89, 87, 95, 79, 79, 59, 80, 49, 50, 74, 74]), 'VSTP')
-  assert.equal(best([93, 90, 90, 94, 91, 87, 57, 80, 27, 50, 74, 74]), 'HMLT')
-  assert.equal(best([75, 60, 20, 50, 45, 50, 60, 70, 80, 50, 60, 50]), 'ANTO')
 })

@@ -1,6 +1,6 @@
 // Measures one race: place, contacts, how the car was driven. The driver match and the result page read from here.
 
-import { createLineTracker } from './racing-line-b219.js'
+import { createLineTracker } from './racing-line-b220.js'
 
 const TOP_SPEED = 82
 const NEAR_CAR_M = 40

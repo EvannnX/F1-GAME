@@ -1,6 +1,7 @@
 // Camera-view control shown during the race: a small glass pill with a side view of the car.
 // The dot marks where the camera sits; the name opens next to it when the view changes and then folds away.
 
+const { translate } = globalThis.__F1TI_LANGUAGE__
 const STYLE_ID = 'f1s-view-switcher-style'
 const OPEN_ON_CHANGE_MS = 1900
 const OPEN_ON_START_MS = 3600
@@ -128,12 +129,14 @@ export function createViewSwitcher({ views, initialView = 'chase', onChange }) {
     const index = indexOf(current)
     const view = views[index]
     const { x, y, reach } = CAMERAS[view.id]
-    name.textContent = view.label
+    name.textContent = translate(view.label)
     steps.forEach((step, i) => step.classList.toggle('is-on', i === index))
     camera.style.transform = `translate(${x}px, ${y}px) scale(${reach})`
-    button.title = `切换视角（V / 1–${views.length}）`
-    button.setAttribute('aria-label', `切换视角，当前${view.label}`)
+    button.title = translate('切换视角（V / 1–{count}）', { count: views.length })
+    button.setAttribute('aria-label', translate('切换视角，当前{view}', { view: translate(view.label) }))
   }
+
+  window.addEventListener('f1ti:language', () => draw())
 
   const open = (duration) => {
     root.classList.add('is-open')

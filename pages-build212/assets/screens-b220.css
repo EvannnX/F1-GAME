@@ -25,6 +25,8 @@
 .f1s-screen *, .f1s-screen *::before, .f1s-screen *::after { box-sizing: border-box; }
 .f1s-screen h1, .f1s-screen h2, .f1s-screen p, .f1s-screen dl, .f1s-screen dd, .f1s-screen ul { margin: 0; padding: 0; }
 .f1s-screen button { font-family: inherit; }
+/* Chinese track names break at the hyphen, never inside a place name. */
+.f1s-screen h1 { overflow-wrap: anywhere; word-break: keep-all; }
 .f1s-screen button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .f1s-screen__photo {
   position: absolute;
@@ -115,10 +117,17 @@
 .f1s-stats dd { font-size: clamp(22px, 2.2vw, 32px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .f1s-stats dd small { margin-left: 5px; color: var(--f1s-quiet); font-size: 14px; font-weight: 500; }
 
+/* ---------- language ---------- */
+.f1s-language { position: absolute; z-index: 20; top: 28px; right: calc(var(--f1s-edge) - 10px); display: flex; height: 46px; align-items: center; }
+.f1s-language__option { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--f1s-quiet); font: 500 15px/1 var(--f1s-font); cursor: pointer; transition: color .16s ease; }
+.f1s-language__option:hover, .f1s-language__option[aria-pressed='true'] { color: #fff; }
+.f1s-language__option[aria-pressed='true'] { font-weight: 700; }
+.f1s-language__option:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
 /* ---------- home ---------- */
 .f1s-home { position: fixed; inset: 0; z-index: 500; overflow: hidden; background: var(--f1s-night) url(home-poster-b215.webp) 50% 50% / cover; font-family: var(--f1s-font); isolation: isolate; }
 .f1s-home__background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.f1s-home__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(10, 7, 5, .86) 2%, rgba(10, 7, 5, .42) 26%, rgba(10, 7, 5, 0) 52%); }
+.f1s-home__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 7, 5, .62), rgba(10, 7, 5, 0) 24%), linear-gradient(0deg, rgba(10, 7, 5, .86) 2%, rgba(10, 7, 5, .42) 26%, rgba(10, 7, 5, 0) 52%); }
 .f1s-home__footer { position: absolute; right: var(--f1s-edge); bottom: clamp(30px, 7vh, 72px); left: var(--f1s-edge); display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
 .f1s-wordmark { flex: 0 1 min(760px, 58vw); min-width: 0; height: auto; color: var(--f1s-ink); }
 .f1s-home__start { flex: 0 0 auto; }
@@ -167,6 +176,8 @@
 .f1s-guide__pad--brake, .f1s-guide__pad--gas { width: 12%; border-radius: 8px; }
 .f1s-guide__pad--brake { right: 21%; height: 38%; }
 .f1s-guide__pad--gas { right: 6%; height: 56%; }
+:lang(en) .f1s-guide__pad--brake, :lang(en) .f1s-guide__pad--gas { width: 18%; }
+:lang(en) .f1s-guide__pad--brake { right: 27%; }
 .f1s-guide--leaving { opacity: 0; transition: opacity .26s ease; pointer-events: none; }
 
 /* ---------- track ---------- */
@@ -292,7 +303,7 @@ body:has(.f1s-finish-cinematic.is-active) .f1s-minimap, body:has(.f1s-finish-cin
 .f1s-mobile-controls__joystick { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: max(24px, env(safe-area-inset-left)); width: clamp(136px, 18vw, 184px); aspect-ratio: 1; border-radius: 50%; }
 .f1s-mobile-controls__joystick-knob { position: absolute; top: 50%; left: 50%; width: 42%; height: 42%; border-radius: 50%; background: rgba(255, 255, 255, .88); transform: translate(-50%, -50%); }
 /* The thumbs cover both lower corners, so the speed moves under the lap time. */
-body.f1s-mobile-controls-visible .f1s-hud__speed { top: 88px; right: auto; bottom: auto; left: max(34px, env(safe-area-inset-left)); }
+body.f1s-mobile-controls-visible .f1s-hud__speed { top: 124px; right: auto; bottom: auto; left: max(34px, env(safe-area-inset-left)); }
 body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
 
 /* ---------- finish replay ---------- */
@@ -321,20 +332,38 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
 .f1s-finish-cinematic__flash { position: absolute; inset: 0; background: #fff; opacity: 0; mix-blend-mode: screen; }
 
 /* ---------- driver match ---------- */
-.f1ti-pc { z-index: 210; background: #0d0a08; animation: f1s-fade-in .3s ease both; }
+.f1ti-pc { --split: 47vw; z-index: 210; background: color-mix(in srgb, var(--accent) 9%, #0b0908); animation: f1s-fade-in .3s ease both; }
 @keyframes f1s-fade-in { from { opacity: 0; } }
-.f1ti-pc__side { position: absolute; inset: 0 auto 0 0; width: 38%; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, #0d0a08), color-mix(in srgb, var(--accent) 26%, #0d0a08)); }
-.f1ti-pc__side img { position: absolute; bottom: -5%; left: 50%; height: 98%; max-width: none; transform: translateX(-50%); }
-.f1ti-pc__body { position: absolute; top: 0; right: var(--f1s-edge); bottom: calc(var(--f1s-base) + 78px); left: calc(38% + clamp(26px, 4.4vw, 70px)); display: flex; flex-direction: column; justify-content: center; }
-.f1ti-pc--plain .f1ti-pc__side { display: none; }
-.f1ti-pc--plain .f1ti-pc__body { left: var(--f1s-edge); }
+/* The colour ends on the slant of the name's letters (100vh x tan 9deg). */
+.f1ti-pc__field { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 58%, #0b0908)); clip-path: polygon(0 0, calc(var(--split) + 8vh) 0, calc(var(--split) - 8vh) 100%, 0 100%); animation: f1ti-pc-field .7s cubic-bezier(.16, .84, .2, 1) both; }
+@keyframes f1ti-pc-field { from { clip-path: polygon(0 0, 0 0, -16vh 100%, 0 100%); } }
+.f1ti-pc__code { position: absolute; top: 3vh; left: 1.5vw; color: color-mix(in srgb, var(--accent) 74%, #fff); font-size: 19.5vw; font-weight: 900; line-height: .8; letter-spacing: -.055em; opacity: .5; transform: skewX(var(--f1s-lean)); transform-origin: 0 100%; }
+.f1ti-pc__figure { position: absolute; bottom: -3vh; left: calc((var(--split) - 4vh) / 2); max-width: calc(var(--split) - 5vw); height: 91vh; object-fit: contain; object-position: 50% 100%; transform: translateX(-50%); animation: f1ti-pc-figure .7s .12s cubic-bezier(.16, .84, .2, 1) both; }
+@keyframes f1ti-pc-figure { from { opacity: 0; transform: translate(-50%, 7vh); } }
+.f1ti-pc--wide .f1ti-pc__figure { max-width: calc(var(--split) + 1vw); }
+.f1ti-pc--sign .f1ti-pc__figure { bottom: 14vh; height: 66vh; }
+.f1ti-pc--bust .f1ti-pc__figure { bottom: 0; max-width: calc(var(--split) - 1vw); }
+/* A crowd fills the lower left corner, where its picture is cut off. */
+.f1ti-pc--crowd .f1ti-pc__figure { bottom: 0; left: 0; width: calc(var(--split) + 3vw); max-width: none; height: auto; transform: none; animation-name: f1ti-pc-crowd; }
+@keyframes f1ti-pc-crowd { from { opacity: 0; transform: translateY(7vh); } }
+.f1ti-pc__body { position: absolute; top: 84px; right: var(--f1s-edge); bottom: calc(var(--f1s-base) + 84px); left: calc(var(--split) + max(9vh, 4vw)); display: flex; flex-direction: column; justify-content: center; animation: f1ti-pc-body .6s .25s ease both; }
+@keyframes f1ti-pc-body { from { opacity: 0; transform: translateX(28px); } }
 .f1ti-pc__lead { color: var(--f1s-quiet); font-size: 16px; font-weight: 600; }
-.f1ti-pc h1 { margin-top: 10px; font-size: clamp(32px, 4.6vw, 68px); font-weight: 800; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
-.f1ti-pc__summary { max-width: 34em; margin-top: 18px !important; font-size: 18px; line-height: 1.65; }
-.f1ti-pc__summary b { color: var(--accent-bright); font-weight: 700; }
-.f1ti-pc .f1s-stats { margin: clamp(18px, 3.6vh, 34px) 0; padding: clamp(16px, 2.8vh, 26px) 0; border: solid var(--f1s-hair); border-width: 1px 0; }
-.f1ti-pc__reasons { color: var(--f1s-quiet); font-size: 15px; line-height: 1.85; list-style: none; }
-.f1ti-pc__tags { margin-top: 14px !important; font-size: 15px; font-weight: 600; word-spacing: .9em; }
+.f1ti-pc h1 { margin-top: 12px; font-size: clamp(44px, min(6vw, 11vh), 108px); font-weight: 900; line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+/* English names are longer and stay on one line. */
+.f1ti-pc h1:lang(en) { font-size: clamp(36px, min(4.7vw, 9vh), 84px); }
+.f1ti-pc__driver { margin-top: 12px !important; font-size: clamp(17px, 1.6vw, 24px); font-weight: 600; }
+.f1ti-pc__line { margin-top: clamp(14px, 3vh, 28px) !important; color: var(--accent-bright); font-size: clamp(19px, 1.9vw, 30px); font-weight: 700; line-height: 1.3; }
+.f1ti-pc__story { max-width: 36em; margin-top: clamp(8px, 1.5vh, 14px) !important; font-size: clamp(15px, 1.16vw, 19px); line-height: 1.6; text-wrap: pretty; }
+.f1ti-pc__tags { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: clamp(10px, 1.8vh, 18px) !important; color: var(--accent-bright); font-size: 15px; font-weight: 600; }
+.f1ti-pc .f1s-stats { margin-top: clamp(14px, 3vh, 30px); padding-top: clamp(14px, 2.6vh, 26px); border-top: 1px solid var(--f1s-hair); }
+.f1ti-pc__race { margin-top: clamp(12px, 2.2vh, 22px); color: var(--f1s-quiet); font-size: 15px; line-height: 1.7; }
+.f1ti-pc__also { position: absolute; z-index: 3; top: 26px; right: var(--f1s-edge); display: none; align-items: center; gap: 20px; font-size: 14px; line-height: 1.3; }
+.f1ti-pc__also p { color: var(--f1s-quiet); }
+.f1ti-pc__other { display: grid; grid-template-columns: 46px auto; column-gap: 8px; align-items: center; }
+.f1ti-pc__other img { grid-row: 1 / 3; width: 46px; height: 46px; object-fit: cover; }
+.f1ti-pc__other b { align-self: end; }
+.f1ti-pc__other span { align-self: start; color: var(--f1s-quiet); font-variant-numeric: tabular-nums; }
 
 /* ---------- race summary ---------- */
 .f1s-summary { z-index: 100; }
@@ -350,6 +379,9 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
   :root { --f1s-edge: max(18px, env(safe-area-inset-left)); --f1s-base: max(14px, env(safe-area-inset-bottom)); }
   .f1s-page-back { top: 14px; width: 42px; height: 42px; }
   .f1s-screen__heading { top: 14px; left: calc(var(--f1s-edge) + 36px); height: 42px; font-size: 15px; }
+  .f1s-language { top: 14px; height: 42px; }
+  /* The settings fill the right side of a phone. */
+  .f1s-race-menu .f1s-language { top: 56px; right: auto; left: calc(var(--f1s-edge) - 10px); }
   .f1s-primary { min-width: 190px; min-height: 50px; padding: 0 44px 0 20px; font-size: 16px; }
   .f1s-primary::after { right: 21px; width: 9px; height: 9px; }
   .f1s-primary:hover::after { right: 18px; }
@@ -403,7 +435,7 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
   .f1s-hud__lap { top: 20px; font-size: 21px; }
   .f1s-hud__lap small { margin-bottom: 5px; font-size: 11px; }
   .f1s-hud__place { top: 66px; font-size: 14px; }
-  body.f1s-mobile-controls-visible .f1s-hud__speed { top: 74px; }
+  body.f1s-mobile-controls-visible .f1s-hud__speed { top: 90px; }
   .f1s-minimap { top: 70px; transform: scale(.6); }
   .f1s-lights { top: 12%; }
   .f1s-lights i { gap: 6px; padding: 7px; }
@@ -413,14 +445,15 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
   .f1s-finish-cinematic__title p { margin-bottom: 5px; font-size: 13px; }
   .f1s-finish-cinematic__continue { bottom: calc(7.5vh + 16px); font-size: 14px; }
 
-  .f1ti-pc__side { width: 30%; }
-  .f1ti-pc__body { top: 12px; bottom: calc(var(--f1s-base) + 58px); left: calc(30% + 24px); }
-  .f1ti-pc h1 { margin-top: 4px; font-size: 27px; }
-  .f1ti-pc__lead { font-size: 13px; }
-  .f1ti-pc__summary { margin-top: 8px !important; font-size: 14px; line-height: 1.5; }
-  .f1ti-pc .f1s-stats { margin: 11px 0; padding: 10px 0; }
-  .f1ti-pc__reasons { font-size: 13px; line-height: 1.6; }
-  .f1ti-pc__tags { display: none; }
+  .f1ti-pc { --split: 40vw; }
+  .f1ti-pc__body { top: 10px; bottom: calc(var(--f1s-base) + 54px); left: calc(var(--split) + 40px); }
+  .f1ti-pc__lead, .f1ti-pc__tags, .f1ti-pc__race { display: none; }
+  .f1ti-pc h1, .f1ti-pc h1:lang(en) { margin-top: 0; font-size: 34px; }
+  .f1ti-pc__driver { margin-top: 4px !important; font-size: 14px; }
+  .f1ti-pc__line { margin-top: 8px !important; font-size: 15px; }
+  .f1ti-pc__story { margin-top: 4px !important; font-size: 12.5px; line-height: 1.5; }
+  .f1ti-pc .f1s-stats { margin-top: 10px; padding-top: 10px; }
+
 
   .f1s-summary__main > p { font-size: 14px; }
   .f1s-summary__main .f1s-summary__time { margin-top: 6px; font-size: 68px; }
@@ -439,4 +472,8 @@ body.f1s-mobile-controls-visible .f1s-hud__speed b { font-size: 44px; }
 
 @media (prefers-reduced-motion: reduce) {
   .f1s-screen *, .f1s-home, .f1s-finish-cinematic *, .f1s-go { animation: none !important; transition: none !important; }
+}
+
+@media (min-width: 1200px) and (min-height: 621px) {
+  .f1ti-pc__also { display: flex; }
 }

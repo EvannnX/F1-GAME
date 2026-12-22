@@ -28,7 +28,7 @@ export function createIntroFilm(src, prepareVideo) {
     stopCurrent?.()
     const video = ready ?? load()
     ready = null
-    const skip = Object.assign(document.createElement('button'), { type: 'button', className: 'f1s-ghost', textContent: '跳过' })
+    const skip = Object.assign(document.createElement('button'), { type: 'button', className: 'f1s-ghost', textContent: globalThis.__F1TI_LANGUAGE__.translate('跳过') })
     const root = document.createElement('div')
     root.className = 'f1s-film'
     root.append(video, skip)

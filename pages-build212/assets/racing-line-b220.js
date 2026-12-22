@@ -2,7 +2,7 @@
 
 const FILE = (id) => new URL(`racing-lines/${id}-b214.json`, import.meta.url).href
 
-// Handling of the player's car in index-b219.js. Change both together.
+// Handling of the player's car in index-b220.js. Change both together.
 const TOP_SPEED = 82
 const TURN_RATE = 2.9 * 0.85
 const TURN_LOSS = 0.52
@@ -156,7 +156,7 @@ export function createRacingLine(T, data) {
         far *= smoothstep(1.0, 3.2, dot(vPlace - uCar, uAhead));
         vec4 diffuseColor = vec4( tint * 0.7, edge * far * mix(0.14, 0.5, chevron) );`)
   }
-  material.customProgramCacheKey = () => 'f1s-racing-line-b219'
+  material.customProgramCacheKey = () => 'f1s-racing-line-b220'
   const mesh = new T.Mesh(buildGeometry(T, data), material)
   mesh.name = 'racing-line'
   mesh.renderOrder = 4
